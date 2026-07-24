@@ -1,0 +1,98 @@
+:root {
+  /* Brand palette */
+  --color-verde: #1b7a56;
+  --color-lime: #f1f3d0;
+  --color-peach-pale: #f9e2dc;
+  --color-berry: #bf3e4d;
+  --color-peach: #f8caba;
+  --color-rust: #d65232;
+  --color-lavender: #eaeafd;
+  --color-sky: #d2e4ee;
+
+  /* Neutrals */
+  --color-cream: #faf4ed;
+  --color-ink: #202020;
+  --color-blue: #343ddf;
+  --color-olive: #404037;
+
+  /* Semantic - light (default) */
+  --bg: var(--color-cream);
+  --bg-elevated: #ffffff;
+  --text: var(--color-ink);
+  --text-muted: #6b6a63;
+  --border: #e6ddd0;
+
+  --accent: var(--color-verde);
+  --accent-text: #ffffff;
+  --interactive: var(--color-blue);
+  --interactive-text: #ffffff;
+  --danger: var(--color-rust);
+  --agitate: var(--color-berry);
+
+  --shadow-sm: 0 1px 2px rgba(32, 32, 32, 0.06), 0 1px 1px rgba(32, 32, 32, 0.04);
+  --shadow-md: 0 8px 24px rgba(32, 32, 32, 0.10), 0 2px 6px rgba(32, 32, 32, 0.06);
+
+  --font-display: 'Reckless Neue', Georgia, serif;
+  --font-body: 'Open Sans', system-ui, sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17170f;
+    --bg-elevated: #232319;
+    --text: var(--color-cream);
+    --text-muted: #b9b6a8;
+    --border: #33332a;
+
+    --accent: #3ea67c;
+    --accent-text: #0d1a13;
+    --interactive: #7d84ff;
+    --interactive-text: #10123a;
+    --danger: var(--color-rust);
+    --agitate: #e56575;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}

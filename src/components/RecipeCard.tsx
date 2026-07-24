@@ -1,0 +1,51 @@
+import type { Recipe } from '../data/types';
+import { formatTimeLong } from '../lib/time';
+
+interface Props {
+  recipe: Recipe;
+  onSelect: (recipe: Recipe) => void;
+  onDelete?: (recipe: Recipe) => void;
+}
+
+export function RecipeCard({ recipe, onSelect, onDelete }: Props) {
+  const totalSeconds = recipe.steps.reduce((sum, s) => sum + s.seconds, 0);
+
+  return (
+    <button type="button" className="recipe-card" onClick={() => onSelect(recipe)}>
+      <div className="recipe-card__top">
+        <span className="recipe-card__brand">{recipe.brand}</span>
+        <span className="recipe-card__temp">{recipe.tempF}°F / {recipe.tempC}°C</span>
+      </div>
+      <h3 className="recipe-card__name">{recipe.name}</h3>
+      <div className="recipe-card__steps">
+        {recipe.steps.map((s) => (
+          <span key={s.id} className="recipe-card__tag" style={{ background: `var(${s.colorVar})` }}>
+            {s.label}
+          </span>
+        ))}
+      </div>
+      <div className="recipe-card__footer">
+        <span>{recipe.steps.length} steps · ~{formatTimeLong(totalSeconds)} total</span>
+        {recipe.custom && onDelete && (
+          <span
+            className="recipe-card__delete"
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(recipe);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+                onDelete(recipe);
+              }
+            }}
+          >
+            Delete
+          </span>
+        )}
+      </div>
+    </button>
+  );
+}
