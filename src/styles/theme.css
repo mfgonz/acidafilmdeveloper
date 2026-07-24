@@ -33,6 +33,7 @@
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
 
   --font-display: 'Hanson', Impact, sans-serif;
+  --font-preset: 'Poppins', system-ui, sans-serif;
   --font-body: 'Open Sans', system-ui, sans-serif;
 
   color-scheme: dark;
