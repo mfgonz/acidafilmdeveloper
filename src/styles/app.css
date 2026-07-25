@@ -25,6 +25,15 @@
 }
 
 /* Process tabs */
+.picker-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
 .process-tabs {
   display: inline-flex;
   gap: 4px;
@@ -32,7 +41,58 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 999px;
-  margin-bottom: 24px;
+}
+
+.recipe-search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.recipe-search input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 36px 10px 16px;
+}
+
+.recipe-search input:focus {
+  outline: none;
+  border-color: var(--interactive);
+}
+
+.recipe-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.recipe-search__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.recipe-search__clear:hover {
+  color: var(--text);
+}
+
+.search-status,
+.search-empty {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: -8px 0 16px;
 }
 
 .process-tab {
@@ -621,6 +681,16 @@
 
 .app-footer p {
   margin: 4px 0;
+}
+
+.app-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer a:hover {
+  color: var(--interactive);
 }
 
 .app-footer__updated {

@@ -5,15 +5,19 @@ interface Props {
   recipe: Recipe;
   onSelect: (recipe: Recipe) => void;
   onDelete?: (recipe: Recipe) => void;
+  showProcess?: boolean;
 }
 
-export function RecipeCard({ recipe, onSelect, onDelete }: Props) {
+export function RecipeCard({ recipe, onSelect, onDelete, showProcess }: Props) {
   const totalSeconds = recipe.steps.reduce((sum, s) => sum + s.seconds, 0);
 
   return (
     <button type="button" className="recipe-card" onClick={() => onSelect(recipe)}>
       <div className="recipe-card__top">
-        <span className="recipe-card__brand">{recipe.brand}</span>
+        <span className="recipe-card__brand">
+          {recipe.brand}
+          {showProcess && ` · ${recipe.process === 'C41' ? 'C-41' : 'B&W'}`}
+        </span>
         <span className="recipe-card__temp">{recipe.tempF}°F / {recipe.tempC}°C</span>
       </div>
       <h3 className="recipe-card__name">{recipe.name}</h3>
