@@ -33,9 +33,11 @@ export function useDevelopmentTimer(initialSteps: DevStep[], callbacks: TimerCal
     setElapsed(0);
     setFillWashRound(0);
     warnedRef.current = false;
-    lastPhaseRef.current = 'none';
     startTimestampRef.current = Date.now();
     const next = steps[index];
+    // Seed with the step's actual starting phase so the phase-change effect
+    // doesn't fire a redundant beep on top of the step-start chime.
+    lastPhaseRef.current = next ? phaseAt(next.agitation, 0) : 'none';
     if (next) callbacksRef.current.onStepStart?.(next, index);
   }, [steps]);
 
@@ -56,9 +58,11 @@ export function useDevelopmentTimer(initialSteps: DevStep[], callbacks: TimerCal
     setElapsed(0);
     setFillWashRound(0);
     warnedRef.current = false;
-    lastPhaseRef.current = 'none';
     setStatus('running');
     const first = steps[0];
+    // Seed with the step's actual starting phase so the phase-change effect
+    // doesn't fire a redundant beep on top of the step-start chime.
+    lastPhaseRef.current = first ? phaseAt(first.agitation, 0) : 'none';
     if (first) callbacksRef.current.onStepStart?.(first, 0);
   }, [steps]);
 

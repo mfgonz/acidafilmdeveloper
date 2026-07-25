@@ -234,6 +234,13 @@
 .pre-start__meta {
   color: var(--text-muted);
   font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.pre-start__film-notes {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-style: italic;
   margin: 0 0 20px;
 }
 
@@ -536,6 +543,40 @@
   box-sizing: border-box;
 }
 
+.temp-input {
+  display: flex;
+  gap: 8px;
+}
+
+.temp-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.temp-unit-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.temp-unit-toggle button {
+  border: none;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.temp-unit-toggle button.is-active {
+  background: var(--interactive);
+  color: var(--interactive-text);
+}
+
 .custom-form {
   max-width: 560px;
 }
@@ -566,4 +607,23 @@
   letter-spacing: 0.06em;
   color: var(--text-muted);
   margin: 0 0 12px;
+}
+
+/* Footer */
+.app-footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.app-footer p {
+  margin: 4px 0;
+}
+
+.app-footer__updated {
+  font-size: 12px;
+  opacity: 0.75;
 }

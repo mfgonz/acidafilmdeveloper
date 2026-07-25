@@ -37,9 +37,17 @@ function newDraftStep(): DraftStep {
 
 export function CustomRecipeForm({ process, onCancel, onSave }: Props) {
   const [name, setName] = useState('');
-  const [tempF, setTempF] = useState(process === 'C41' ? 102 : 68);
+  const [tempUnit, setTempUnit] = useState<'F' | 'C'>('F');
+  const [tempValue, setTempValue] = useState(process === 'C41' ? 102 : 68);
   const [source, setSource] = useState('');
   const [steps, setSteps] = useState<DraftStep[]>([newDraftStep()]);
+
+  function handleUnitChange(nextUnit: 'F' | 'C') {
+    if (nextUnit === tempUnit) return;
+    const converted = tempUnit === 'F' ? ((tempValue - 32) * 5) / 9 : (tempValue * 9) / 5 + 32;
+    setTempValue(Math.round(converted * 10) / 10);
+    setTempUnit(nextUnit);
+  }
 
   function updateStep(id: string, patch: Partial<DraftStep>) {
     setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -71,13 +79,16 @@ export function CustomRecipeForm({ process, onCancel, onSave }: Props) {
       };
     });
 
+    const tempF = tempUnit === 'F' ? tempValue : (tempValue * 9) / 5 + 32;
+    const tempC = tempUnit === 'C' ? tempValue : ((tempValue - 32) * 5) / 9;
+
     const recipe: Recipe = {
       id: `custom-${Date.now()}`,
       process,
       brand: 'Custom',
       name: name.trim(),
-      tempF,
-      tempC: Math.round(((tempF - 32) * 5) / 9),
+      tempF: Math.round(tempF * 10) / 10,
+      tempC: Math.round(tempC * 10) / 10,
       source: source.trim() || 'Custom recipe',
       steps: devSteps,
       custom: true,
@@ -99,8 +110,31 @@ export function CustomRecipeForm({ process, onCancel, onSave }: Props) {
       </label>
 
       <label className="field">
-        <span>Temperature (°F)</span>
-        <input type="number" value={tempF} onChange={(e) => setTempF(Number(e.target.value) || 0)} />
+        <span>Temperature</span>
+        <div className="temp-input">
+          <input
+            type="number"
+            step="0.1"
+            value={tempValue}
+            onChange={(e) => setTempValue(Number(e.target.value) || 0)}
+          />
+          <div className="temp-unit-toggle">
+            <button
+              type="button"
+              className={tempUnit === 'F' ? 'is-active' : ''}
+              onClick={() => handleUnitChange('F')}
+            >
+              °F
+            </button>
+            <button
+              type="button"
+              className={tempUnit === 'C' ? 'is-active' : ''}
+              onClick={() => handleUnitChange('C')}
+            >
+              °C
+            </button>
+          </div>
+        </div>
       </label>
 
       <label className="field">

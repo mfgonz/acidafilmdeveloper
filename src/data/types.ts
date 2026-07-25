@@ -44,6 +44,8 @@ export interface Recipe {
   tempF: number;
   tempC: number;
   source: string;
+  /** Which film stocks this preset applies to / was tested with. */
+  filmNotes?: string;
   steps: DevStep[];
   custom?: boolean;
 }

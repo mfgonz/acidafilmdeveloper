@@ -1,10 +1,22 @@
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+function getLastCommitDate(): string {
+  try {
+    return execSync('git log -1 --format=%cI').toString().trim()
+  } catch {
+    return new Date().toISOString()
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   base: '/acidafilmdeveloper/',
+  define: {
+    __LAST_UPDATED__: JSON.stringify(getLastCommitDate()),
+  },
   plugins: [
     react(),
     VitePWA({

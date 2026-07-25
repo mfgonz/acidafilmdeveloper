@@ -25,6 +25,7 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
       <p className="pre-start__meta">
         {recipe.tempF}°F / {recipe.tempC}°C · {recipe.source}
       </p>
+      {recipe.filmNotes && <p className="pre-start__film-notes">{recipe.filmNotes}</p>}
 
       <ol className="pre-start__steps">
         {steps.map((step) => (

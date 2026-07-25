@@ -7,6 +7,7 @@ import { RecipeCard } from './components/RecipeCard';
 import { PreStartPanel } from './components/PreStartPanel';
 import { ActiveTimer } from './components/ActiveTimer';
 import { CustomRecipeForm } from './components/CustomRecipeForm';
+import { Footer } from './components/Footer';
 
 type View = { name: 'pick' } | { name: 'custom' } | { name: 'pre-start'; recipe: Recipe } | { name: 'timer'; recipe: Recipe; steps: DevStep[] };
 
@@ -72,6 +73,8 @@ function App() {
       {view.name === 'timer' && (
         <ActiveTimer steps={view.steps} recipeName={view.recipe.name} onExit={() => setView({ name: 'pick' })} />
       )}
+
+      <Footer />
     </div>
   );
 }
