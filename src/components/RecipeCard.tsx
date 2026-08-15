@@ -1,5 +1,6 @@
 import type { Recipe } from '../data/types';
 import { formatTimeLong } from '../lib/time';
+import { BrandBadge } from './BrandBadge';
 
 interface Props {
   recipe: Recipe;
@@ -15,6 +16,7 @@ export function RecipeCard({ recipe, onSelect, onDelete, showProcess }: Props) {
     <button type="button" className="recipe-card" onClick={() => onSelect(recipe)}>
       <div className="recipe-card__top">
         <span className="recipe-card__brand">
+          <BrandBadge brand={recipe.brand} />
           {recipe.brand}
           {showProcess && ` · ${recipe.process === 'C41' ? 'C-41' : 'B&W'}`}
         </span>
