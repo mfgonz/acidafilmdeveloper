@@ -53,6 +53,17 @@
   text-decoration: none;
 }
 
+.brandmark-wrap {
+  margin: 0;
+  font-size: inherit;
+}
+
+.brandmark:hover .ac-logo,
+.brandmark:hover .brandmark__kit {
+  --logo-color: var(--limon);
+  color: var(--limon);
+}
+
 .brandmark .ac-logo {
   height: clamp(52px, 11vw, 76px);
 }
@@ -985,4 +996,208 @@
     align-items: flex-start;
     text-align: left;
   }
+}
+
+/* ---------- Brand marks (chemistry makers) ---------- */
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* A maker's logo, painted in one palette color like the client logos in the ácida system */
+.brand-logo {
+  background: var(--logo-color, var(--ink));
+  -webkit-mask: var(--logo-src) center / contain no-repeat;
+  mask: var(--logo-src) center / contain no-repeat;
+}
+
+
+.pre-start__brand {
+  margin-top: 22px;
+}
+
+.pre-start__brand + .pre-start__title {
+  margin-top: 14px;
+}
+
+/* ---------- Develop today ---------- */
+.today {
+  margin: 28px 0 8px;
+}
+
+.today__q {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.today__num {
+  background: var(--limon);
+  margin-top: 6px;
+}
+
+.today__title {
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1;
+  max-width: 18ch;
+}
+
+.today__group {
+  margin-bottom: 18px;
+}
+
+.today__group-label {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+}
+
+.film-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+.film-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border: var(--stroke-hairline) solid var(--line-soft);
+  border-radius: var(--radius-0);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.film-chip:hover {
+  border-color: var(--line);
+}
+
+.film-chip:active {
+  transform: scale(0.98);
+}
+
+.film-chip__maker,
+.film-chip__iso {
+  font-size: 10px;
+  line-height: 13px;
+  color: var(--ink-soft);
+}
+
+.film-chip__name {
+  font-size: 20px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.film-chip.is-active {
+  background: var(--limon);
+  border-color: var(--limon);
+  color: var(--tinta);
+}
+
+.film-chip.is-active .film-chip__maker,
+.film-chip.is-active .film-chip__iso {
+  color: var(--tinta);
+}
+
+.today__chem {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+
+.today__hint {
+  margin: -6px 0 18px;
+  max-width: 52ch;
+  color: var(--ink-soft);
+}
+
+.chem-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.chem-option {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border: var(--stroke-hairline) solid var(--line-soft);
+  border-radius: var(--radius-0);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.chem-option:hover {
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+
+.chem-option:active {
+  transform: scale(0.99);
+}
+
+.chem-option.is-recommended {
+  border: 2px solid var(--limon);
+  padding: 13px 15px;
+}
+
+.chem-option__brand {
+  display: grid;
+  place-items: center start;
+  height: 44px;
+}
+
+.chem-option__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chem-option__rec {
+  background: var(--limon);
+}
+
+.chem-option__name {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.chem-option__meta {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.chem-option__go {
+  font-family: var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.chem-option:hover .chem-option__go {
+  color: var(--ink);
+}
+
+.browse-head {
+  margin: 44px 0 18px;
+  padding-top: 22px;
+  border-top: var(--stroke-hairline) solid var(--line);
+}
+
+.browse-head__title {
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1;
 }

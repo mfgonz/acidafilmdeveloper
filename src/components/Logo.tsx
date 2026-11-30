@@ -10,7 +10,7 @@ interface Props {
 /** The ácida handwritten signature (never set as text), painted via mask. */
 export function Logo({ className = '', color }: Props) {
   const style = {
-    '--logo-src': `url(${logoUrl})`,
+    '--logo-src': `url("${logoUrl}")`,
     ...(color ? { '--logo-color': `var(${color})` } : {}),
   } as CSSProperties;
   return <span className={`ac-logo ${className}`} style={style} role="img" aria-label="ácida" />;

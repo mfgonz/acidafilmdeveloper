@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DevStep, Recipe } from '../data/types';
 import { formatTime } from '../lib/time';
-import { BrandBadge } from './BrandBadge';
+import { BrandMark } from './BrandMark';
 
 interface Props {
   recipe: Recipe;
@@ -22,10 +22,10 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
         ← Back to recipes
       </button>
 
-      <h2 className="pre-start__title">
-        <BrandBadge brand={recipe.brand} size="md" />
-        {recipe.name}
-      </h2>
+      <div className="pre-start__brand">
+        <BrandMark brand={recipe.brand} size="lg" withName />
+      </div>
+      <h2 className="pre-start__title">{recipe.name}</h2>
       <p className="pre-start__meta ac-label">
         [ {recipe.tempF}°F · {recipe.tempC}°C ] {recipe.source}
       </p>

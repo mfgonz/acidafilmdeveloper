@@ -40,7 +40,7 @@ export function ActiveTimer({ steps, recipeName, onExit }: Props) {
   if (status === 'done') {
     return (
       <div className="timer-view timer-view--done">
-        <span className="timer-view__done-art" style={{ '--art-src': `url(${artUrl})` } as CSSProperties} aria-hidden="true" />
+        <span className="timer-view__done-art" style={{ '--art-src': `url("${artUrl}")` } as CSSProperties} aria-hidden="true" />
         <p className="ac-label timer-view__done-sub">[ {recipeName} ]</p>
         <h2 className="timer-view__done-title">Development complete</h2>
         <button type="button" className="btn btn--primary btn--big" onClick={onExit}>

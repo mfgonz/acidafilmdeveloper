@@ -18,6 +18,7 @@ const BRAND_STYLES: Record<string, BrandStyle> = {
   CineStill: { initial: 'C', bg: '--rosa', fg: '--tinta' },
   Tetenal: { initial: 'T', bg: '--oliva', fg: '--limon' },
   Rodinal: { initial: 'R', bg: '--arena', fg: '--tinta' },
+  Arista: { initial: 'A', bg: '--hueso', fg: '--tinta' },
   Custom: { initial: '+', fg: '--arena' },
 };
 

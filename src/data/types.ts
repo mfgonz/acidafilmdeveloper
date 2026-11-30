@@ -41,6 +41,8 @@ export interface Recipe {
   process: ProcessType;
   brand: string;
   name: string;
+  /** Short chemistry label for pickers, e.g. "D-76 · 1+1" or "CineStill Cs41". */
+  chemistry?: string;
   tempF: number;
   tempC: number;
   source: string;
