@@ -3,6 +3,7 @@ import type { Recipe } from '../data/types';
 import { FILMS, chemistryFor, type Film } from '../data/films';
 import { formatTime } from '../lib/time';
 import { BrandMark } from './BrandMark';
+import { FilmSearch } from './FilmSearch';
 
 interface Props {
   recipes: Recipe[];
@@ -31,8 +32,8 @@ export function DevelopToday({ recipes, onPick }: Props) {
 
   const options = useMemo(() => (film ? chemistryFor(film, recipes) : []), [film, recipes]);
 
-  function choose(f: Film) {
-    const next = f.id === filmId ? null : f.id;
+  function choose(f: Film | null) {
+    const next = f ? f.id : null;
     setFilmId(next);
     try {
       if (next) window.localStorage.setItem(FILM_KEY, next);
@@ -41,11 +42,6 @@ export function DevelopToday({ recipes, onPick }: Props) {
       /* storage unavailable: just don't remember */
     }
   }
-
-  const groups: { label: string; films: Film[] }[] = [
-    { label: 'C-41 · Color', films: FILMS.filter((f) => f.process === 'C41') },
-    { label: 'Black & White', films: FILMS.filter((f) => f.process === 'BW') },
-  ];
 
   return (
     <section className="today" aria-labelledby="today-title">
@@ -56,26 +52,7 @@ export function DevelopToday({ recipes, onPick }: Props) {
         </h2>
       </div>
 
-      {groups.map((g) => (
-        <div key={g.label} className="today__group">
-          <p className="ac-label today__group-label">[ {g.label} ]</p>
-          <div className="film-chips">
-            {g.films.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`film-chip${f.id === filmId ? ' is-active' : ''}`}
-                aria-pressed={f.id === filmId}
-                onClick={() => choose(f)}
-              >
-                <span className="film-chip__maker ac-label">{f.maker}</span>
-                <span className="film-chip__name">{f.name}</span>
-                <span className="film-chip__iso ac-label">ISO {f.iso}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+      <FilmSearch selected={film} onSelect={choose} />
 
       {film && (
         <div className="today__chem">

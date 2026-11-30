@@ -17,21 +17,52 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
     setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, seconds: Math.max(1, seconds) } : s)));
   }
 
+  const totalSeconds = steps.reduce((sum, s) => sum + s.seconds, 0);
+  const dev = steps.find((s) => /develop/i.test(s.label));
+  // Short source for the tile: the part before the details (full text stays in the tooltip).
+  const sourceShort = recipe.source.split(/ — |: |; /)[0];
+
   return (
     <div className="pre-start">
       <button type="button" className="link-back" onClick={onBack}>
         ← Back to recipes
       </button>
 
-      <div className="pre-start__brand">
-        <BrandMark brand={recipe.brand} size="lg" withName />
-      </div>
-      <h2 className="pre-start__title">{recipe.name}</h2>
-      <p className="pre-start__meta ac-label">
-        [ {recipe.tempF}°F · {recipe.tempC}°C ] {recipe.source}
-      </p>
-      {recipe.filmNotes && <p className="pre-start__film-notes">{recipe.filmNotes}</p>}
+      <div className="pre-start__layout">
+        <header className="pre-start__head">
+          <div className="pre-start__brand">
+            <BrandMark brand={recipe.brand} size="lg" withName />
+          </div>
+          <h2 className="pre-start__title">{recipe.name}</h2>
+        </header>
 
+        <aside className="pre-start__facts" aria-label="Recipe facts">
+          {dev && (
+            <div className="fact fact--dev">
+              <span className="fact__label ac-label">Developer</span>
+              <span className="fact__value">{formatTime(dev.seconds)}</span>
+            </div>
+          )}
+          <div className="fact">
+            <span className="fact__label ac-label">Temp</span>
+            <span className="fact__value">{recipe.tempF}°F</span>
+            <span className="fact__sub ac-label">{recipe.tempC}°C</span>
+          </div>
+          <div className="fact">
+            <span className="fact__label ac-label">Total</span>
+            <span className="fact__value">{formatTime(totalSeconds)}</span>
+          </div>
+          <div className="fact">
+            <span className="fact__label ac-label">Steps</span>
+            <span className="fact__value">{steps.length}</span>
+          </div>
+          <div className="fact fact--wide" title={recipe.source}>
+            <span className="fact__label ac-label">Source</span>
+            <span className="fact__text">{sourceShort}</span>
+          </div>
+        </aside>
+
+        <div className="pre-start__body">
       <ol className="pre-start__steps">
         {steps.map((step, i) => (
           <li key={step.id} className="pre-start__step">
@@ -90,6 +121,8 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
       >
         Start development
       </button>
+        </div>
+      </div>
     </div>
   );
 }
