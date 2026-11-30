@@ -21,7 +21,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-16.png', 'favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Film Dev Kit · ácida',
         short_name: 'Film Dev Kit',
@@ -35,13 +35,13 @@ export default defineConfig({
         icons: [
           { src: 'android-chrome-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'android-chrome-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'android-chrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,otf,ttf,woff,woff2}'],
-        // The 512 icon is only for install; no need to precache ~550KB for offline use.
-        globIgnores: ['**/android-chrome-512.png'],
+        // The 512 icons are only for install; no need to precache them for offline use.
+        globIgnores: ['**/android-chrome-512.png', '**/maskable-512.png'],
       },
     }),
   ],
