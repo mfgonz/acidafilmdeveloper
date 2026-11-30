@@ -56,4 +56,28 @@ export interface Recipe {
   custom?: boolean;
   /** Verified B&W combination: how to mix and use the chemistry, and its source. */
   bw?: BwGuide;
+  /** Choices the maker's sheet publishes that change step times (push, chemistry reuse). */
+  options?: OptionGroup[];
+  /** Mixing and handling notes from the maker's sheet, plus a link to it. */
+  guide?: KitGuide;
+}
+
+/** One published adjustment, e.g. "Push +1" or "Films 5–8 through this litre". */
+export interface OptionChoice {
+  label: string;
+  /** Per step id: an absolute time from the sheet, or a multiplier the sheet gives. */
+  apply: Record<string, { seconds?: number; factor?: number }>;
+}
+
+export interface OptionGroup {
+  id: string;
+  label: string;
+  choices: OptionChoice[];
+  note?: string;
+}
+
+export interface KitGuide {
+  mixing?: string[];
+  notes?: string[];
+  source: { title: string; publisher: string; date: string; url: string };
 }

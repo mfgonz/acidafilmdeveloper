@@ -1,11 +1,27 @@
 import { useState } from 'react';
-import type { DevStep, Recipe } from '../data/types';
+import type { DevStep, OptionGroup, Recipe } from '../data/types';
 import { formatTime } from '../lib/time';
 import { BrandMark } from './BrandMark';
 import { ChemistryGuide } from './ChemistryGuide';
 import { primeAudio } from '../lib/audio';
 import { FILMS } from '../data/films';
 import { buildBwRecipe } from '../data/bw/build';
+
+/** Steps with the chosen published adjustments applied: absolute times first, then multipliers. */
+function applyOptions(base: DevStep[], groups: OptionGroup[] | undefined, picked: Record<string, number>): DevStep[] {
+  return base.map((s) => {
+    let seconds = s.seconds;
+    for (const g of groups ?? []) {
+      const a = g.choices[picked[g.id] ?? 0]?.apply[s.id];
+      if (a?.seconds !== undefined) seconds = a.seconds;
+    }
+    for (const g of groups ?? []) {
+      const a = g.choices[picked[g.id] ?? 0]?.apply[s.id];
+      if (a?.factor !== undefined) seconds = Math.round(seconds * a.factor);
+    }
+    return { ...s, seconds };
+  });
+}
 
 interface Props {
   recipe: Recipe;
@@ -17,6 +33,13 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
   const [recipe, setRecipe] = useState<Recipe>(initial);
   const [steps, setSteps] = useState<DevStep[]>(() => initial.steps.map((s) => ({ ...s })));
   const bw = recipe.bw;
+  const [picked, setPicked] = useState<Record<string, number>>({});
+
+  function pickOption(groupId: string, index: number) {
+    const next = { ...picked, [groupId]: index };
+    setPicked(next);
+    setSteps(applyOptions(recipe.steps, recipe.options, next));
+  }
 
   function switchEi(ei: number) {
     if (!bw) return;
@@ -40,6 +63,7 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
   const dev = steps.find((s) => /develop/i.test(s.label));
   // Short source for the tile: the part before the details (full text stays in the tooltip).
   const sourceShort = recipe.source.split(/ — |: |; /)[0];
+  const sourceDoc = bw?.source ?? recipe.guide?.source;
 
   return (
     <div className="pre-start">
@@ -96,6 +120,22 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
               ))}
             </div>
           )}
+          {recipe.options?.map((g) => (
+            <div key={g.id} className="opt-group">
+              <div className="ei-pick" role="group" aria-label={g.label}>
+                <span className="ei-pick__label ac-label">{g.label}</span>
+                {g.choices.map((c, i) => {
+                  const on = (picked[g.id] ?? 0) === i;
+                  return (
+                    <button key={c.label} type="button" className={`ei-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => pickOption(g.id, i)}>
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {g.note && <p className="opt-group__note">{g.note}</p>}
+            </div>
+          ))}
         </header>
 
         <aside className="pre-start__facts" aria-label="Recipe facts">
@@ -133,11 +173,11 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
             <span className="fact__label ac-label">Steps</span>
             <span className="fact__value">{steps.length}</span>
           </div>
-          {bw ? (
-            <a className="fact fact--wide fact--link" href={bw.source.url} target="_blank" rel="noreferrer">
-              <span className="fact__label ac-label">Source · {bw.source.publisher}</span>
+          {sourceDoc ? (
+            <a className="fact fact--wide fact--link" href={sourceDoc.url} target="_blank" rel="noreferrer">
+              <span className="fact__label ac-label">Source · {sourceDoc.publisher}</span>
               <span className="fact__text">
-                {bw.source.title} ({bw.source.date}) ↗
+                {sourceDoc.title} ({sourceDoc.date}) ↗
               </span>
             </a>
           ) : (
@@ -150,7 +190,33 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
 
         <div className="pre-start__body">
       {bw && <ChemistryGuide guide={bw} />}
-      {bw && <h3 className="pre-start__steps-h ac-label">The process</h3>}
+      {!bw && (recipe.guide?.mixing || recipe.guide?.notes) && (
+        <section className="howto" aria-label="Before you start">
+          <ol className="howto__list">
+            {recipe.guide.mixing && (
+              <li className="howto__item">
+                <h3 className="howto__h">Mix the chemistry</h3>
+                <ul className="howto__bullets">
+                  {recipe.guide.mixing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </li>
+            )}
+            {recipe.guide.notes && (
+              <li className="howto__item">
+                <h3 className="howto__h">From the kit's sheet</h3>
+                <ul className="howto__bullets">
+                  {recipe.guide.notes.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </li>
+            )}
+          </ol>
+        </section>
+      )}
+      {(bw || recipe.guide?.mixing || recipe.guide?.notes) && <h3 className="pre-start__steps-h ac-label">The process</h3>}
       <ol className="pre-start__steps">
         {steps.map((step, i) => (
           <li key={step.id} className="pre-start__step">
