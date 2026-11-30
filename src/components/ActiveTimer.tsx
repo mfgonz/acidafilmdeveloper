@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import artUrl from '../assets/brand/ilustracion-abanico.png';
 import type { DevStep } from '../data/types';
 import { useDevelopmentTimer } from '../hooks/useDevelopmentTimer';
 import { beepAgitateStart, beepAgitateStop, beepComplete, beepStepStart, beepWarning, primeAudio } from '../lib/audio';
@@ -39,10 +40,11 @@ export function ActiveTimer({ steps, recipeName, onExit }: Props) {
   if (status === 'done') {
     return (
       <div className="timer-view timer-view--done">
+        <span className="timer-view__done-art" style={{ '--art-src': `url(${artUrl})` } as CSSProperties} aria-hidden="true" />
+        <p className="ac-label timer-view__done-sub">[ {recipeName} ]</p>
         <h2 className="timer-view__done-title">Development complete</h2>
-        <p className="timer-view__done-sub">{recipeName}</p>
         <button type="button" className="btn btn--primary btn--big" onClick={onExit}>
-          Start Another Roll
+          Start another roll
         </button>
       </div>
     );
@@ -52,17 +54,20 @@ export function ActiveTimer({ steps, recipeName, onExit }: Props) {
 
   return (
     <div className="timer-view">
-      <div className="timer-view__header">
-        <span className="timer-view__recipe">{recipeName}</span>
+      <div className="timer-view__header ac-label">
+        <span className="timer-view__recipe">[ {recipeName} ]</span>
         <button type="button" className="link-back" onClick={onExit}>
           Cancel
         </button>
       </div>
 
       <div className="timer-view__main">
-        <span className="timer-view__step-tag" style={{ background: `var(${currentStep.colorVar})` }}>
-          {currentStep.label}
-        </span>
+        <div className="timer-view__step">
+          <span className="step-num" style={{ background: `var(${currentStep.colorVar})` }}>
+            {String(stepIndex + 1).padStart(2, '0')}
+          </span>
+          <h2 className="timer-view__step-name">{currentStep.label}</h2>
+        </div>
 
         {currentStep.agitation.kind === 'fill-wash' ? (
           <FillWashPanel
@@ -72,8 +77,12 @@ export function ActiveTimer({ steps, recipeName, onExit }: Props) {
           />
         ) : (
           <>
-            <div className="timer-view__clock" aria-live="off">
-              {formatTime(remaining)}
+            <div className="viewfinder">
+              <span className="viewfinder__label ac-label">{status === 'paused' ? 'Paused' : 'Remaining'}</span>
+              <span className="viewfinder__crosshair" aria-hidden="true" />
+              <div className="timer-view__clock" aria-live="off">
+                {formatTime(remaining)}
+              </div>
             </div>
             <AgitationBanner
               agitation={currentStep.agitation}

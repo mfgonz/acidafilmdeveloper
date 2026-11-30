@@ -19,48 +19,52 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
   return (
     <div className="pre-start">
       <button type="button" className="link-back" onClick={onBack}>
-        ← Choose a different recipe
+        ← Back to recipes
       </button>
 
       <h2 className="pre-start__title">
         <BrandBadge brand={recipe.brand} size="md" />
         {recipe.name}
       </h2>
-      <p className="pre-start__meta">
-        {recipe.tempF}°F / {recipe.tempC}°C · {recipe.source}
+      <p className="pre-start__meta ac-label">
+        [ {recipe.tempF}°F · {recipe.tempC}°C ] {recipe.source}
       </p>
       {recipe.filmNotes && <p className="pre-start__film-notes">{recipe.filmNotes}</p>}
 
       <ol className="pre-start__steps">
-        {steps.map((step) => (
+        {steps.map((step, i) => (
           <li key={step.id} className="pre-start__step">
-            <span className="pre-start__swatch" style={{ background: `var(${step.colorVar})` }} />
+            <span className="step-num" style={{ background: `var(${step.colorVar})` }}>
+              {String(i + 1).padStart(2, '0')}
+            </span>
             <div className="pre-start__step-body">
               <div className="pre-start__step-row">
-                <strong>{step.label}</strong>
+                <span className="pre-start__step-label">{step.label}</span>
                 {step.editable ? (
-                  <label className="pre-start__time-edit">
+                  <label className="pre-start__time-edit ac-label">
                     <input
                       type="number"
                       min={1}
+                      aria-label={`${step.label} minutes`}
                       value={Math.floor(step.seconds / 60)}
                       onChange={(e) => {
                         const min = Number(e.target.value) || 0;
                         updateSeconds(step.id, min * 60 + (step.seconds % 60));
                       }}
                     />
-                    min
+                    m
                     <input
                       type="number"
                       min={0}
                       max={59}
+                      aria-label={`${step.label} seconds`}
                       value={step.seconds % 60}
                       onChange={(e) => {
                         const sec = Number(e.target.value) || 0;
                         updateSeconds(step.id, Math.floor(step.seconds / 60) * 60 + sec);
                       }}
                     />
-                    sec
+                    s
                   </label>
                 ) : step.agitation.kind === 'fill-wash' ? (
                   <span className="pre-start__time">{step.agitation.rounds.length} rounds</span>
@@ -75,7 +79,7 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
       </ol>
 
       <button type="button" className="btn btn--primary btn--big" onClick={() => onStart(steps)}>
-        Start Development
+        Start development
       </button>
     </div>
   );

@@ -1,27 +1,26 @@
 export interface BrandStyle {
   initial: string;
-  bg: string;
+  /** ácida palette token for the note's field; undefined = outlined note. */
+  bg?: string;
+  /** Palette token for the initial, chosen for ≥4.5:1 on its field. */
   fg: string;
 }
 
 /**
- * Brand-colored monogram badges, not the manufacturers' actual logos —
- * embedding real trademarked marks on a public site without a license
- * risks implying an endorsement/affiliation that doesn't exist. These
- * colors are chosen to evoke each brand, not reproduce their marks.
+ * Chemistry makers as ácida "Nota" squares in the official palette — not the
+ * manufacturers' trademarked logos (a public site using those without a
+ * license would imply an endorsement that doesn't exist).
  */
 const BRAND_STYLES: Record<string, BrandStyle> = {
-  Kodak: { initial: 'K', bg: '#c8102e', fg: '#ffffff' },
-  Ilford: { initial: 'I', bg: '#123a63', fg: '#ffffff' },
-  Unicolor: { initial: 'U', bg: '#d97706', fg: '#ffffff' },
-  CineStill: { initial: 'C', bg: '#d1006b', fg: '#ffffff' },
-  Tetenal: { initial: 'T', bg: '#2f7d4f', fg: '#ffffff' },
-  Rodinal: { initial: 'R', bg: '#8a5a2c', fg: '#ffffff' },
-  Custom: { initial: '✎', bg: '#6b6a63', fg: '#ffffff' },
+  Kodak: { initial: 'K', bg: '--limon', fg: '--tinta' },
+  Ilford: { initial: 'I', bg: '--azul', fg: '--hueso' },
+  Unicolor: { initial: 'U', bg: '--agua', fg: '--tinta' },
+  CineStill: { initial: 'C', bg: '--rosa', fg: '--tinta' },
+  Tetenal: { initial: 'T', bg: '--oliva', fg: '--limon' },
+  Rodinal: { initial: 'R', bg: '--arena', fg: '--tinta' },
+  Custom: { initial: '+', fg: '--arena' },
 };
 
-const FALLBACK: BrandStyle = { initial: '?', bg: '#6b6a63', fg: '#ffffff' };
-
 export function brandStyle(brand: string): BrandStyle {
-  return BRAND_STYLES[brand] ?? { ...FALLBACK, initial: brand.charAt(0).toUpperCase() || '?' };
+  return BRAND_STYLES[brand] ?? { initial: brand.charAt(0).toUpperCase() || '?', fg: '--arena' };
 }

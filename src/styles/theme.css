@@ -1,40 +1,54 @@
+/* ácida design system tokens (Manual de marca, Sept 2026), "tinta" theme:
+   a warm-black field for darkroom use, arena figure, palette fields for states. */
 :root {
-  /* Brand palette */
-  --color-verde: #1b7a56;
-  --color-lime: #f1f3d0;
-  --color-peach-pale: #f9e2dc;
-  --color-berry: #bf3e4d;
-  --color-peach: #f8caba;
-  --color-rust: #d65232;
-  --color-lavender: #eaeafd;
-  --color-sky: #d2e4ee;
+  /* Paleta oficial */
+  --oliva: #403f0e;
+  --limon: #f5efa7;
+  --azul: #4e628d;
+  --agua: #aed2d3;
+  --naranja: #dd7130;
+  --rosa: #eac5e6;
+  --tinta: #2b2b27;
+  --arena: #ebe9d8;
+  --hueso: #f7f7ef;
 
-  /* Neutrals */
-  --color-cream: #faf4ed;
-  --color-ink: #202020;
-  --color-blue: #343ddf;
-  --color-olive: #404037;
+  /* Tema tinta: campo → figura */
+  --surface: var(--tinta);
+  --ink: var(--arena);
+  --line: var(--arena);
+  --accent: var(--arena);
+  --highlight: var(--agua);
+  --on-highlight: var(--tinta);
+  --mark: var(--rosa);
+  --on-mark: var(--tinta);
+  --focus-ring: var(--limon);
 
-  /* Semantic - dark (fixed, always on) */
-  --bg: #15150f;
-  --bg-elevated: #222219;
-  --text: var(--color-cream);
-  --text-muted: #b9b6a8;
-  --border: #34342a;
+  /* App-level softening of the figure for secondary text and quiet borders */
+  --ink-soft: rgba(235, 233, 216, 0.72);
+  --line-soft: rgba(235, 233, 216, 0.24);
+  --surface-raised: rgba(235, 233, 216, 0.04);
 
-  --accent: #3ea67c;
-  --accent-text: #0d1a13;
-  --interactive: #7d84ff;
-  --interactive-text: #10123a;
-  --danger: var(--color-rust);
-  --agitate: #e56575;
+  /* Legacy step colors (custom recipes saved before the redesign) */
+  --color-peach: var(--limon);
+  --color-lime: var(--rosa);
+  --color-sky: var(--agua);
+  --color-lavender: var(--hueso);
+  --color-peach-pale: var(--arena);
+  --color-rust: var(--rosa);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  /* Type */
+  --font-sans: 'Apfel Grotezk', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 
-  --font-display: 'Hanson', Impact, sans-serif;
-  --font-preset: 'Poppins', system-ui, sans-serif;
-  --font-body: 'Open Sans', system-ui, sans-serif;
+  /* Spacing, radius, stroke */
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 18px;
+  --space-4: 36px;
+  --space-5: 72px;
+  --radius-0: 0;
+  --radius-s: 4px;
+  --stroke-hairline: 1px;
 
   color-scheme: dark;
 }
@@ -46,34 +60,44 @@
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 25px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 400;
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
-button {
-  font-family: var(--font-body);
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
+  background: var(--limon);
+  color: var(--tinta);
 }

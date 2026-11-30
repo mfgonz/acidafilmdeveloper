@@ -7,7 +7,7 @@ interface Props {
   onSave: (recipe: Recipe) => void;
 }
 
-const SWATCHES = ['--color-peach', '--color-lime', '--color-sky', '--color-lavender', '--color-peach-pale', '--color-rust'];
+const SWATCHES = ['--limon', '--rosa', '--agua', '--hueso', '--arena'];
 
 type DraftStep = {
   id: string;

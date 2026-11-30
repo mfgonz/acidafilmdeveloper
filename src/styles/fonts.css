@@ -1,7 +1,9 @@
+/* ácida brand faces (Manual de marca, Sept 2026). Apfel Grotezk Regular for
+   display and text; IBM Plex Mono Medium (via @fontsource) for labels and data. */
 @font-face {
-  font-family: 'Hanson';
-  src: url('../assets/fonts/Hanson-Bold.ttf') format('truetype');
-  font-weight: 400 900;
+  font-family: 'Apfel Grotezk';
+  src: url('../assets/fonts/ApfelGrotezk-Regular.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }

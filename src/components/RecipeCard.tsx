@@ -14,24 +14,28 @@ export function RecipeCard({ recipe, onSelect, onDelete, showProcess }: Props) {
 
   return (
     <button type="button" className="recipe-card" onClick={() => onSelect(recipe)}>
-      <div className="recipe-card__top">
+      <div className="recipe-card__top ac-label">
         <span className="recipe-card__brand">
           <BrandBadge brand={recipe.brand} />
           {recipe.brand}
           {showProcess && ` · ${recipe.process === 'C41' ? 'C-41' : 'B&W'}`}
         </span>
-        <span className="recipe-card__temp">{recipe.tempF}°F / {recipe.tempC}°C</span>
+        <span>
+          {recipe.tempF}°F · {recipe.tempC}°C
+        </span>
       </div>
       <h3 className="recipe-card__name">{recipe.name}</h3>
       <div className="recipe-card__steps">
         {recipe.steps.map((s) => (
-          <span key={s.id} className="recipe-card__tag" style={{ background: `var(${s.colorVar})` }}>
+          <span key={s.id} className="ac-tag" style={{ background: `var(${s.colorVar})` }}>
             {s.label}
           </span>
         ))}
       </div>
-      <div className="recipe-card__footer">
-        <span>{recipe.steps.length} steps · ~{formatTimeLong(totalSeconds)} total</span>
+      <div className="recipe-card__footer ac-label">
+        <span>
+          {recipe.steps.length} steps · ~{formatTimeLong(totalSeconds)}
+        </span>
         {recipe.custom && onDelete && (
           <span
             className="recipe-card__delete"

@@ -9,6 +9,7 @@ import { PreStartPanel } from './components/PreStartPanel';
 import { ActiveTimer } from './components/ActiveTimer';
 import { CustomRecipeForm } from './components/CustomRecipeForm';
 import { Footer } from './components/Footer';
+import { Logo } from './components/Logo';
 
 type View = { name: 'pick' } | { name: 'custom' } | { name: 'pre-start'; recipe: Recipe } | { name: 'timer'; recipe: Recipe; steps: DevStep[] };
 
@@ -50,11 +51,14 @@ function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <h1 className="app-header__title">Darkroom Timer</h1>
-          <p className="app-header__subtitle">One-click film development timing, C-41 &amp; B&amp;W</p>
-        </div>
+        <h1 className="brandmark">
+          <Logo />
+          <span className="brandmark__kit">Film Dev Kit</span>
+        </h1>
+        <span className="app-header__meta ac-label">[ C-41 · B&amp;W ]</span>
       </header>
+      <hr className="ac-rule" />
+      {view.name === 'pick' && <p className="app-intro">One-click development timing, from first pour to final rinse.</p>}
 
       {view.name === 'pick' && (
         <>
@@ -63,7 +67,7 @@ function App() {
             <RecipeSearch value={search} onChange={setSearch} />
           </div>
           {isSearching && (
-            <p className="search-status">
+            <p className="search-status ac-label">
               {visibleRecipes.length} match{visibleRecipes.length === 1 ? '' : 'es'} for "{search.trim()}" across C-41 &amp; B&amp;W
             </p>
           )}
@@ -78,13 +82,13 @@ function App() {
               />
             ))}
             {!isSearching && (
-              <button type="button" className="custom-cta" onClick={() => setView({ name: 'custom' })}>
+              <button type="button" className="custom-cta ac-label" onClick={() => setView({ name: 'custom' })}>
                 + Add custom recipe
               </button>
             )}
           </div>
           {isSearching && visibleRecipes.length === 0 && (
-            <p className="search-empty">No recipes match — try a different film, developer, or brand name.</p>
+            <p className="search-empty ac-label">No recipes match — try a different film, developer, or brand name.</p>
           )}
         </>
       )}
