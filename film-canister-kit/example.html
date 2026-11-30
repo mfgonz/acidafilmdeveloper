@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotating film canister</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f7f7ef; }
+  #stage { width: 100%; height: 100%; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { createFilmCanister, createStudioEnvironment, addStudioLights } from './film-canister.js';
+
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setClearColor(0x000000, 0);                 // transparent background
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.environment = createStudioEnvironment(renderer);
+  addStudioLights(scene);
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 14);
+
+  const can = createFilmCanister({ preset: 'tungsten800', leader: true });
+  can.rotation.z = THREE.MathUtils.degToRad(-12);     // slight tilt
+  scene.add(can);
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta(), t = clock.elapsedTime;
+    const k = reduce.matches ? 0.1 : 1;
+    can.rotation.y += dt * 0.6 * k;                     // spin on its long axis
+    can.position.y = Math.sin(t * 0.8) * 0.15 * k;      // gentle float
+    renderer.render(scene, camera);
+  });
+</script>
+</body>
+</html>
