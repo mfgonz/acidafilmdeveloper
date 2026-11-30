@@ -7,3 +7,12 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Apfel Grotezk Fett (bold): used by the film-canister labels in the home hero. */
+@font-face {
+  font-family: 'Apfel Grotezk';
+  src: url('../assets/fonts/ApfelGrotezk-Fett.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

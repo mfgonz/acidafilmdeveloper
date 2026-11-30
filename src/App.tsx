@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { DevStep, ProcessType, Recipe } from './data/types';
 import { RECIPES } from './data/recipes';
 import { addCustomRecipe, deleteCustomRecipe, loadCustomRecipes } from './data/storage';
@@ -11,6 +11,8 @@ import { CustomRecipeForm } from './components/CustomRecipeForm';
 import { Footer } from './components/Footer';
 import { Logo } from './components/Logo';
 import { DevelopToday } from './components/DevelopToday';
+
+const FilmHero = lazy(() => import('./components/FilmHero'));
 
 type View = { name: 'pick' } | { name: 'custom' } | { name: 'pre-start'; recipe: Recipe } | { name: 'timer'; recipe: Recipe; steps: DevStep[] };
 
@@ -78,6 +80,9 @@ function App() {
 
       {view.name === 'pick' && (
         <>
+          <Suspense fallback={<div className="film-hero" aria-hidden="true" />}>
+            <FilmHero />
+          </Suspense>
           <DevelopToday recipes={allRecipes} onPick={(r) => setView({ name: 'pre-start', recipe: r })} />
           <div className="browse-head">
             <h2 className="browse-head__title">Or browse every recipe</h2>
