@@ -1,4 +1,12 @@
 import type { ProcessType, Recipe } from './types';
+import { BW_TIMES } from './bw/times';
+
+const VERIFIED = new Set(BW_TIMES.map((r) => r[0]));
+
+/** True when this film has manufacturer-verified B&W times in the app. */
+export function hasVerifiedTimes(film: Film): boolean {
+  return VERIFIED.has(film.id);
+}
 
 export interface Film {
   id: string;
@@ -6,11 +14,6 @@ export interface Film {
   name: string;
   iso: number;
   process: ProcessType;
-  /**
-   * B&W only: recipe ids with tested times for this film, best first
-   * (the film maker's own developer, straight from their datasheet).
-   */
-  recipeIds?: string[];
 }
 
 export const FILMS: Film[] = [
@@ -43,18 +46,18 @@ export const FILMS: Film[] = [
   { id: 'phoenix-200', maker: 'Harman', name: 'Phoenix 200', iso: 200, process: 'C41' },
   { id: 'xp2-400', maker: 'Ilford', name: 'XP2 Super 400 (chromogenic B&W)', iso: 400, process: 'C41' },
 
-  // B&W: timing depends on film + developer + dilution. recipeIds = tested times, best first;
-  // films without them get the general Kodak/Ilford methods and your own recipes.
-  { id: 'trix-400', maker: 'Kodak', name: 'Tri-X 400', iso: 400, process: 'BW', recipeIds: ['bw-trix-d76-stock', 'bw-trix-d76-11', 'bw-trix-hc110-b', 'bw-trix-rodinal-50'] },
-  { id: 'tmax-100', maker: 'Kodak', name: 'T-MAX 100', iso: 100, process: 'BW', recipeIds: ['bw-tmax100-d76-stock', 'bw-tmax100-d76-11'] },
+  // B&W: timing depends on film + developer + dilution + EI. Verified times live in ./bw/times.ts
+  // (from Kodak and Ilford datasheets); other films get the Kodak/Ilford methods with your own time.
+  { id: 'trix-400', maker: 'Kodak', name: 'Tri-X 400', iso: 400, process: 'BW' },
+  { id: 'tmax-100', maker: 'Kodak', name: 'T-MAX 100', iso: 100, process: 'BW' },
   { id: 'tmax-400', maker: 'Kodak', name: 'T-MAX 400', iso: 400, process: 'BW' },
   { id: 'tmax-p3200', maker: 'Kodak', name: 'T-MAX P3200', iso: 3200, process: 'BW' },
   { id: 'double-x', maker: 'Kodak', name: 'Eastman Double-X 5222', iso: 250, process: 'BW' },
   { id: 'ektapan-100', maker: 'Kodak', name: 'Ektapan 100', iso: 100, process: 'BW' },
   { id: 'ektapan-400', maker: 'Kodak', name: 'Ektapan 400', iso: 400, process: 'BW' },
-  { id: 'hp5-400', maker: 'Ilford', name: 'HP5 Plus', iso: 400, process: 'BW', recipeIds: ['bw-hp5-id11-stock', 'bw-hp5-id11-11'] },
-  { id: 'fp4-125', maker: 'Ilford', name: 'FP4 Plus', iso: 125, process: 'BW', recipeIds: ['bw-fp4-id11-stock'] },
-  { id: 'delta-100', maker: 'Ilford', name: 'Delta 100', iso: 100, process: 'BW', recipeIds: ['bw-delta100-ddx'] },
+  { id: 'hp5-400', maker: 'Ilford', name: 'HP5 Plus', iso: 400, process: 'BW' },
+  { id: 'fp4-125', maker: 'Ilford', name: 'FP4 Plus', iso: 125, process: 'BW' },
+  { id: 'delta-100', maker: 'Ilford', name: 'Delta 100', iso: 100, process: 'BW' },
   { id: 'delta-400', maker: 'Ilford', name: 'Delta 400', iso: 400, process: 'BW' },
   { id: 'delta-3200', maker: 'Ilford', name: 'Delta 3200', iso: 3200, process: 'BW' },
   { id: 'panf-50', maker: 'Ilford', name: 'Pan F Plus 50', iso: 50, process: 'BW' },
@@ -94,20 +97,18 @@ export interface ChemistryOption {
   recommended: boolean;
 }
 
-/** Chemistry that fits a film: every C-41 kit for color, tested times (+ your own and general methods) for B&W. */
+/**
+ * Recipes that fit a film besides the verified B&W times: every C-41 kit for color;
+ * for B&W, your own recipes plus the Kodak/Ilford methods where you set the time.
+ */
 export function chemistryFor(film: Film, all: Recipe[]): ChemistryOption[] {
   if (film.process === 'C41') {
     return all.filter((r) => r.process === 'C41').map((recipe) => ({ recipe, recommended: false }));
   }
   const byId = new Map(all.map((r) => [r.id, r]));
-  const tested = (film.recipeIds ?? []).map((id) => byId.get(id)).filter((r): r is Recipe => !!r);
   const custom = all.filter((r) => r.custom && r.process === 'BW');
   const fallback = BW_FALLBACK_IDS.map((id) => byId.get(id)).filter((r): r is Recipe => !!r);
-  return [
-    ...tested.map((recipe, i) => ({ recipe, recommended: i === 0 })),
-    ...custom.map((recipe) => ({ recipe, recommended: false })),
-    ...fallback.map((recipe) => ({ recipe, recommended: false })),
-  ];
+  return [...custom, ...fallback].map((recipe) => ({ recipe, recommended: false }));
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -136,7 +137,7 @@ export function searchFilms(query: string, limit = 8): Film[] {
     let score = 0;
     if (name.startsWith(q) || name.replace(/ /g, '').startsWith(qCompact)) score += 4;
     if (full.startsWith(q)) score += 3;
-    if (film.recipeIds?.length) score += 1;
+    if (VERIFIED.has(film.id)) score += 1;
     scored.push({ film, score });
   }
   return scored.sort((a, b) => b.score - a.score || a.film.name.localeCompare(b.film.name)).slice(0, limit).map((s) => s.film);

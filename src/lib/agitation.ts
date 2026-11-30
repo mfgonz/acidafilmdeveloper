@@ -13,9 +13,11 @@ export function phaseAt(agitation: AgitationScheme, elapsedSeconds: number): Agi
     case 'cycle': {
       const { initialSeconds, cycleSeconds, agitateSeconds } = agitation;
       if (elapsedSeconds < initialSeconds) return 'agitate';
-      const t = elapsedSeconds - initialSeconds;
-      const posInCycle = cycleSeconds > 0 ? t % cycleSeconds : 0;
-      return posInCycle < agitateSeconds ? 'agitate' : 'still';
+      if (cycleSeconds <= 0 || agitateSeconds <= 0) return 'still';
+      // Cycles sit on the step clock: Kodak 0:30, 1:00…; Ilford 1:00, 2:00…
+      const cycleStart = Math.floor(elapsedSeconds / cycleSeconds) * cycleSeconds;
+      const counts = initialSeconds === 0 || cycleStart > initialSeconds;
+      return counts && elapsedSeconds - cycleStart < agitateSeconds ? 'agitate' : 'still';
     }
     default:
       return 'none';

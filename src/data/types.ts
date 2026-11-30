@@ -1,3 +1,5 @@
+import type { BwGuide } from './bw/build';
+
 export type ProcessType = 'C41' | 'BW';
 
 /** How agitation is carried out through a step. */
@@ -9,8 +11,10 @@ export type AgitationScheme =
       kind: 'none';
     }
   | {
-      /** Continuous agitation for `initialSeconds`, then `agitateSeconds` of
-       * agitation out of every `cycleSeconds`, repeating until the step ends. */
+      /** Continuous agitation for `initialSeconds`, then `agitateSeconds` of agitation
+       * at the start of every `cycleSeconds` on the step clock (0:30, 1:00… or 1:00, 2:00…),
+       * the way Kodak and Ilford word it. A cycle that would start inside or right at the end
+       * of the initial agitation is skipped. */
       kind: 'cycle';
       initialSeconds: number;
       cycleSeconds: number;
@@ -50,4 +54,6 @@ export interface Recipe {
   filmNotes?: string;
   steps: DevStep[];
   custom?: boolean;
+  /** Verified B&W combination: how to mix and use the chemistry, and its source. */
+  bw?: BwGuide;
 }

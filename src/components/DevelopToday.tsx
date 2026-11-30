@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Recipe } from '../data/types';
-import { FILMS, chemistryFor, type Film } from '../data/films';
+import { BW_FALLBACK_IDS, FILMS, chemistryFor, type Film } from '../data/films';
+import { buildBwRecipe, developerGroupsFor } from '../data/bw/build';
 import { formatTime } from '../lib/time';
 import { BrandMark } from './BrandMark';
 import { FilmSearch } from './FilmSearch';
@@ -31,6 +32,7 @@ export function DevelopToday({ recipes, onPick }: Props) {
   const film = FILMS.find((f) => f.id === filmId) ?? null;
 
   const options = useMemo(() => (film ? chemistryFor(film, recipes) : []), [film, recipes]);
+  const groups = useMemo(() => (film && film.process === 'BW' ? developerGroupsFor(film) : []), [film]);
 
   function choose(f: Film | null) {
     const next = f ? f.id : null;
@@ -63,8 +65,49 @@ export function DevelopToday({ recipes, onPick }: Props) {
           <p className="today__hint">
             {film.process === 'C41'
               ? `Every C-41 kit develops ${film.maker} ${film.name} with the same timing — pick the one on your shelf.`
-              : `Tested times for ${film.maker} ${film.name}. The recommended one comes straight from ${film.maker}'s own datasheet.`}
+              : groups.length
+                ? `Times straight from Kodak and Ilford datasheets, at 20°C / 68°F for box speed (EI ${film.iso}). Pick your developer and dilution.`
+                : `Kodak and Ilford don't publish times for ${film.maker} ${film.name}. Pick the method that matches your developer and enter the time from the film's datasheet.`}
           </p>
+
+          {groups.length > 0 && (
+            <div className="dev-groups">
+              {groups.map((g) => (
+                <div key={g.developerId} className="dev-group">
+                  <div className="dev-group__head">
+                    <span className="dev-group__logo">
+                      <BrandMark brand={g.brand} size="sm" />
+                    </span>
+                    <span className="dev-group__name">{g.name}</span>
+                  </div>
+                  <div className="dev-group__dils">
+                    {g.dilutions.map((d) => {
+                      const t = d.times.find((x) => x.ei === d.defaultEi);
+                      return (
+                        <button
+                          key={d.dilution}
+                          type="button"
+                          className="dil-chip"
+                          onClick={() => {
+                            const r = buildBwRecipe(film, g.developerId, d.dilution, d.defaultEi);
+                            if (r) onPick(r);
+                          }}
+                        >
+                          <span className="dil-chip__label">{d.label}</span>
+                          <span className="dil-chip__time">{t ? formatTime(t.seconds) : ''}</span>
+                          {d.defaultEi !== film.iso && <span className="dil-chip__ei ac-label">EI {d.defaultEi}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {film.process === 'BW' && groups.length > 0 && (
+            <h3 className="today__sub ac-label">Developer not listed? Use a method and set your own time</h3>
+          )}
           <div className="chem-list">
             {options.map(({ recipe, recommended }) => (
               <button
@@ -82,7 +125,7 @@ export function DevelopToday({ recipes, onPick }: Props) {
                   <span className="chem-option__meta ac-label">
                     {recipe.custom
                       ? 'Your recipe'
-                      : recipe.steps.some((s) => s.editable) && !recipe.chemistry
+                      : BW_FALLBACK_IDS.includes(recipe.id)
                         ? 'Set your own time'
                         : `Dev ${developerTime(recipe)} · ${recipe.tempF}°F / ${recipe.tempC}°C`}
                   </span>

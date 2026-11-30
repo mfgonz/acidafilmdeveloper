@@ -121,7 +121,7 @@ function App() {
         <PreStartPanel
           recipe={view.recipe}
           onBack={() => setView({ name: 'pick' })}
-          onStart={(steps) => setView({ name: 'timer', recipe: view.recipe, steps })}
+          onStart={(steps, recipe) => setView({ name: 'timer', recipe, steps })}
         />
       )}
 
