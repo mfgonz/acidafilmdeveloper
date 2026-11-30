@@ -33,9 +33,9 @@ export default defineConfig({
         start_url: '.',
         scope: '.',
         icons: [
-          { src: 'android-chrome-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'android-chrome-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'android-chrome-192.png?v=2', sizes: '192x192', type: 'image/png' },
+          { src: 'android-chrome-512.png?v=2', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

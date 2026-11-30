@@ -68,7 +68,13 @@ const tiny = svg({ detail: false, rounded: true, scale: 1.12 });
 writeFileSync(join(brand, 'app-icon.svg'), full);
 writeFileSync(join(pub, 'favicon.svg'), tiny);
 
-const png = (src, size, file) => sharp(Buffer.from(src)).resize(size, size).png({ compressionLevel: 9, palette: size <= 48 ? false : true }).toFile(join(pub, file));
+// Plain truecolor PNGs: home-screen icons are opaque RGB (no alpha, no palette) for the widest phone support;
+// favicons keep alpha for their rounded corners.
+const png = (src, size, file) => {
+  let img = sharp(Buffer.from(src)).resize(size, size);
+  if (!file.startsWith('favicon')) img = img.removeAlpha();
+  return img.png({ compressionLevel: 9, palette: false }).toFile(join(pub, file));
+};
 
 await png(full, 180, 'apple-touch-icon.png');
 await png(full, 192, 'android-chrome-192.png');
