@@ -33,11 +33,6 @@ export const RECIPES: Recipe[] = [
         note: 'FLEXICOLOR Stabilizer III, 24–38°C. Agitate the first 15 s only. Remove film from the reel to dry, under 43°C (110°F).' },
     ],
     guide: {
-      mixing: ['Mix each solution as printed on its package (FLEXICOLOR Developer, Bleach III, Fixer, Stabilizer III need no starter for small batches).'],
-      notes: [
-        'Kodak: in rotary tubes and small batches, use the developer, fixer and stabilizer once, then discard. The bleach can be reused up to its capacity.',
-        'Developer capacity per litre (Z-131, Table 3-3): 4 × 135-36 rolls of films like PORTRA 160 or ROYAL GOLD 200; 3 × 135-36 rolls of films like PORTRA 400 or PORTRA 800. Bleach, fixer and stabilizer: twice that.',
-      ],
       source: { title: 'Using KODAK FLEXICOLOR Chemicals · Z-131 (Table 3-4)', publisher: 'Kodak Alaris', date: '2017', url: 'https://business.kodakmoments.com/sites/default/files/wysiwyg/pro/chemistry/z131.pdf' },
     },
   },
@@ -113,11 +108,6 @@ export const RECIPES: Recipe[] = [
       },
     ],
     guide: {
-      mixing: [
-        'Developer, 1 quart: start with 20 oz (591 mL) of water at 120°F (49°C), then add Part A (8 oz / 237 mL), Part B (2 oz / 59 mL) and Part C (2 oz / 59 mL), stirring after each.',
-        'Bleach & Fix, 1 quart: start with 20 oz (591 mL) of water at 125°F (52°C), then add Part A (8 oz), Part B (2 oz) and Part C (2 oz), stirring after each.',
-        'Temper the tank and chemicals in a water bath to hold temperature.',
-      ],
       source: { title: 'Cs41 Liquid Instructions V9-26', publisher: 'CineStill', date: '2026', url: 'https://cdn.shopify.com/s/files/1/0339/5113/files/2026_Cs41_Liquid_Instruction_V9-26_Web.pdf' },
     },
   },
@@ -152,7 +142,6 @@ export const RECIPES: Recipe[] = [
       },
     ],
     guide: {
-      notes: ['Tetenal designed this kit for rotary processing. If development is uneven, increase rotation and/or pre-wash the film 2 min at process temperature.'],
       source: { title: 'TETENAL COLORTEC C-41 Rapid Negative Kit data sheet', publisher: 'Tetenal (MACO)', date: '2014', url: 'https://www.macodirect.de/media/pdf/1d/e0/01/TCC11K_datenblatt_e.pdf' },
     },
   },
@@ -185,10 +174,6 @@ export const RECIPES: Recipe[] = [
       },
     ],
     guide: {
-      mixing: [
-        'Developer: 800 mL of water at 110°F (43.5°C); stirring, add the Developer packet; top up to 1000 mL.',
-        'Blix: 800 mL of water at 110°F; stirring, add Blix A, then Blix B; top up to 1000 mL. It cools as it dissolves (endothermic): that’s normal.',
-      ],
       source: { title: 'Arista powder C-41 instructions (2023.06)', publisher: 'Freestyle Photographic', date: '2023', url: 'https://www.freestylephoto.com/static/pdf/product_pdf/arista/Arista-powder-C41_Instructions_-_2023.06.pdf' },
     },
   },

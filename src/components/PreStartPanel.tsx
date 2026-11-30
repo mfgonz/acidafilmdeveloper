@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { DevStep, OptionGroup, Recipe } from '../data/types';
 import { formatTime } from '../lib/time';
 import { BrandMark } from './BrandMark';
-import { ChemistryGuide } from './ChemistryGuide';
 import { primeAudio } from '../lib/audio';
 import { FILMS } from '../data/films';
 import { buildBwRecipe } from '../data/bw/build';
@@ -133,7 +132,6 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
                   );
                 })}
               </div>
-              {g.note && <p className="opt-group__note">{g.note}</p>}
             </div>
           ))}
         </header>
@@ -189,34 +187,9 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
         </aside>
 
         <div className="pre-start__body">
-      {bw && <ChemistryGuide guide={bw} />}
-      {!bw && (recipe.guide?.mixing || recipe.guide?.notes) && (
-        <section className="howto" aria-label="Before you start">
-          <ol className="howto__list">
-            {recipe.guide.mixing && (
-              <li className="howto__item">
-                <h3 className="howto__h">Mix the chemistry</h3>
-                <ul className="howto__bullets">
-                  {recipe.guide.mixing.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </li>
-            )}
-            {recipe.guide.notes && (
-              <li className="howto__item">
-                <h3 className="howto__h">From the kit's sheet</h3>
-                <ul className="howto__bullets">
-                  {recipe.guide.notes.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </li>
-            )}
-          </ol>
-        </section>
+      {dev && dev.seconds < 300 && (
+        <p className="pre-start__warn">Under 5 minutes: keep the temperature exact, short times can develop unevenly.</p>
       )}
-      {(bw || recipe.guide?.mixing || recipe.guide?.notes) && <h3 className="pre-start__steps-h ac-label">The process</h3>}
       <ol className="pre-start__steps">
         {steps.map((step, i) => (
           <li key={step.id} className="pre-start__step">
