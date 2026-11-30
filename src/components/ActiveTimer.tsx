@@ -2,7 +2,8 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import artUrl from '../assets/brand/ilustracion-abanico.png';
 import type { DevStep } from '../data/types';
 import { useDevelopmentTimer } from '../hooks/useDevelopmentTimer';
-import { beepAgitateStart, beepAgitateStop, beepComplete, beepStepStart, beepWarning, primeAudio } from '../lib/audio';
+import { beepAgitateStart, beepAgitateStop, beepComplete, beepStepStart, beepWarning, buzz, primeAudio } from '../lib/audio';
+import { useWakeLock } from '../lib/wakeLock';
 import { formatTime } from '../lib/time';
 import { AgitationBanner } from './AgitationBanner';
 import { StepList } from './StepList';
@@ -16,14 +17,31 @@ interface Props {
 
 export function ActiveTimer({ steps, recipeName, onExit }: Props) {
   const timer = useDevelopmentTimer(steps, {
-    onStepStart: () => beepStepStart(),
-    onAgitatePhase: (phase) => {
-      if (phase === 'agitate') beepAgitateStart();
-      else if (phase === 'still') beepAgitateStop();
+    onStepStart: () => {
+      beepStepStart();
+      buzz([200, 100, 200]);
     },
-    onWarning: () => beepWarning(),
-    onComplete: () => beepComplete(),
+    onAgitatePhase: (phase) => {
+      if (phase === 'agitate') {
+        beepAgitateStart();
+        buzz(160);
+      } else if (phase === 'still') {
+        beepAgitateStop();
+        buzz([70, 70, 70]);
+      }
+    },
+    onWarning: () => {
+      beepWarning();
+      buzz([60, 60, 60, 60, 60]);
+    },
+    onComplete: () => {
+      beepComplete();
+      buzz([300, 120, 300, 120, 500]);
+    },
   });
+
+  // Keep the phone awake for the whole run: hands are in chemistry, not on the screen.
+  const wake = useWakeLock(timer.status === 'running' || timer.status === 'paused');
 
   const startedRef = useRef(false);
   useEffect(() => {
@@ -56,6 +74,9 @@ export function ActiveTimer({ steps, recipeName, onExit }: Props) {
     <div className="timer-view">
       <div className="timer-view__header ac-label">
         <span className="timer-view__recipe">[ {recipeName} ]</span>
+        <span className={`timer-view__wake timer-view__wake--${wake}`}>
+          {wake === 'on' ? 'Screen stays on' : wake === 'idle' ? '' : 'Set auto-lock to never'}
+        </span>
         <button type="button" className="link-back" onClick={onExit}>
           Cancel
         </button>

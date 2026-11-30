@@ -1201,3 +1201,25 @@
   font-size: clamp(24px, 4vw, 32px);
   line-height: 1;
 }
+
+/* Wake-lock status in the timer header */
+.timer-view__wake {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.timer-view__wake--on::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--agua);
+  vertical-align: 1px;
+}
+
+.timer-view__wake--unsupported,
+.timer-view__wake--failed {
+  color: var(--rosa);
+}

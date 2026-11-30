@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { DevStep, Recipe } from '../data/types';
 import { formatTime } from '../lib/time';
 import { BrandMark } from './BrandMark';
+import { primeAudio } from '../lib/audio';
 
 interface Props {
   recipe: Recipe;
@@ -78,7 +79,15 @@ export function PreStartPanel({ recipe, onBack, onStart }: Props) {
         ))}
       </ol>
 
-      <button type="button" className="btn btn--primary btn--big" onClick={() => onStart(steps)}>
+      <button
+        type="button"
+        className="btn btn--primary btn--big"
+        onClick={() => {
+          // Unlock sound inside the tap itself — phones only allow it during a user gesture.
+          primeAudio();
+          onStart(steps);
+        }}
+      >
         Start development
       </button>
     </div>
