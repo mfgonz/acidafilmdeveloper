@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating canisters hero</title>
+<style>
+  html, body { margin: 0; background: #f7f7ef; }
+  #hero { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hero"></div>
+<script type="module">
+  import { createFloatField } from './float-field.js';
+  import { createFilmCanister, createStudioEnvironment, addStudioLights, PRESETS } from './example-film-canister.js';
+
+  const keys = Object.keys(PRESETS);
+  const field = createFloatField(document.getElementById('hero'), {
+    count: 8, speed: 0.4, spin: 0.3,
+    factory: (i) => createFilmCanister({ preset: keys[i % keys.length] }),
+    setupScene: (scene, renderer) => {
+      scene.environment = createStudioEnvironment(renderer);
+      addStudioLights(scene);
+    }
+  });
+  window.field = field; // e.g. field.set({ speed: 1 }) from the console
+</script>
+</body>
+</html>
