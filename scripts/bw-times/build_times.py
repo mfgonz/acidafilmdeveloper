@@ -12,7 +12,8 @@ sheets, chart_json, out_ts = sys.argv[1:4]
 
 PRIORITY = {  # higher wins
     'kodak-f4017': 100, 'kodak-f4016': 100, 'kodak-f4043': 100,
-    'kentmere-100-2022': 90, 'kentmere-400-2022': 90,
+    'kentmere-100-2022': 90, 'kentmere-400-2022': 90, 'kentmere-200-2025': 90,
+    'ilford-ilfosol3-2024': 81,
     'ilford-hc-2025': 80, 'ilford-powder-2024': 79, 'ilford-ddx-2019': 70,
     'ilford-chart-2015': 10,
 }
@@ -162,6 +163,7 @@ for pno in (3, 4):
 KDEV = {'ILFOTEC DD-X': 'ddx', 'ILFOSOL 3': 'ilfosol3', 'ILFOTEC HC': 'ilfotec-hc', 'ID-11': 'id11',
         'MICROPHEN': 'microphen', 'PERCEPTOL': 'perceptol', 'Kodak D-76': 'd76', 'ILFOTEC LC29': None}
 for fname, fid, src in (('kentmere100-2022.pdf', 'kentmere-100', 'kentmere-100-2022'),
+                        ('kentmere200.pdf', 'kentmere-200', 'kentmere-200-2025'),
                         ('kentmere400-2022.pdf', 'kentmere-400', 'kentmere-400-2022')):
     doc = pymupdf.open(f'{sheets}/{fname}')
     text = '\n'.join(p.get_text() for p in doc)
@@ -196,6 +198,36 @@ for fname, fid, src in (('kentmere100-2022.pdf', 'kentmere-100', 'kentmere-100-2
             v = at(ws, x, tol=20)
             if v and re.fullmatch(r'\d{1,2}:\d\d', v):
                 add(fid, dev, dil, ei, v, src)
+
+# ---- Ilford ILFOSOL 3, Sept 2024 (20°C columns: 1+9, 1+14) ----
+IS3_FILMS = [('DELTA 100', 'delta-100'), ('DELTA 400', 'delta-400'), ('DELTA 3200', 'delta-3200'),
+             ('PAN F', 'panf-50'), ('FP4', 'fp4-125'), ('HP5', 'hp5-400'), ('SFX', 'sfx-200'),
+             ('ORTHO', 'ortho-80'), ('PAN 100', 'kentmere-100'), ('PAN 400', 'kentmere-400'),
+             ('Kodak 100 Tmax', 'tmax-100'), ('Kodak 400 Tmax', 'tmax-400'), ('Kodak 3200 Tmax', 'tmax-p3200'),
+             ('Kodak 400 Tx', 'trix-400'),
+             ('Fuji Acros 100', None), ('Agfa', None)]  # original Acros / Agfa: not films in this app
+import subprocess
+txt = subprocess.run(['pdftotext', '-layout', f'{sheets}/ilfosol3-2024.pdf', '-'], capture_output=True, text=True).stdout
+film = None
+active = False
+for line in txt.splitlines():
+    t = line.strip()
+    if t.startswith('ILFORD FILMS'):
+        active = True
+        continue
+    if t.startswith('*Development'):
+        active = False
+    if not active:
+        continue
+    for words, fid in IS3_FILMS:
+        if t.startswith(words):
+            film = fid
+    m = re.search(r'(\d{2,5})/\d{2}\s+(\S+)\s+(\S+)', t)
+    if film and m:
+        ei, a, b = int(m.group(1)), m.group(2), m.group(3)
+        for dil, v in (('1+9', a), ('1+14', b)):
+            if re.fullmatch(r'\d{1,2}:\d\d', v):
+                add(film, 'ilfosol3', dil, ei, v, 'ilford-ilfosol3-2024')
 
 # ---- Ilford film processing chart, Apr 2015: black cells only ----
 CHART_FILMS = {'PANF PLUS': 'panf-50', 'FP4 PLUS': 'fp4-125', 'HP5 PLUS': 'hp5-400', 'DELTA 100': 'delta-100',
@@ -256,7 +288,7 @@ for r in KODAK:
 
 # ---- Emit ----
 order = ['trix-400', 'tmax-100', 'tmax-400', 'tmax-p3200', 'panf-50', 'fp4-125', 'hp5-400', 'delta-100',
-         'delta-400', 'delta-3200', 'sfx-200', 'ortho-80', 'kentmere-100', 'kentmere-400']
+         'delta-400', 'delta-3200', 'sfx-200', 'ortho-80', 'kentmere-100', 'kentmere-200', 'kentmere-400']
 devorder = ['d76', 'xtol', 'hc110', 'tmax-dev', 'ddx', 'ilfosol3', 'ilfotec-hc', 'id11', 'microphen', 'perceptol', 'rodinal']
 dilorder = ['stock', '1+1', '1+2', '1+3', '1+4', '1+9', '1+14', '1+15', '1+25', '1+31', '1+47', '1+50', 'A', 'B']
 keys = sorted(rows, key=lambda k: (order.index(k[0]), devorder.index(k[1]), dilorder.index(k[2]), k[3]))

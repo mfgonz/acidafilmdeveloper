@@ -124,7 +124,7 @@ export function buildBwRecipe(film: Film, developerId: DeveloperId, dilution: st
   }
   const otherMaker =
     (method === 'ilford' && KODAK_FILMS.has(film.id)) ||
-    ((time.sourceId === 'kentmere-100-2022' || time.sourceId === 'kentmere-400-2022') && developerId === 'd76');
+    (time.sourceId.startsWith('kentmere-') && developerId === 'd76');
   if (otherMaker) warnings.push(OTHER_MAKER_CAVEAT);
 
   const id = `bw:${film.id}:${developerId}:${dilution}:${ei}`;

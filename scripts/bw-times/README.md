@@ -4,7 +4,8 @@
 
 1. Download the PDFs listed in `src/data/bw/sources.ts` into one folder (`sheets/`), with these names:
    `Film-processing-chart-.pdf`, `ilford-powder-2024.pdf`, `ilfotec-hc-2025.pdf`, `ddx-2019.pdf`,
-   `kentmere100-2022.pdf`, `kentmere400-2022.pdf`.
+   `kentmere100-2022.pdf`, `kentmere200.pdf`, `kentmere400-2022.pdf`, `ilfosol3-2024.pdf`
+   (the Kentmere 200 and Ilfosol 3 sheets only download from a browser).
 2. `python3 -m pip install pymupdf`
 3. `python3 scripts/bw-times/ilford_grid.py sheets/Film-processing-chart-.pdf ilford.json`
 4. `python3 scripts/bw-times/build_times.py sheets ilford.json src/data/bw/times.ts`

@@ -66,6 +66,22 @@ export const SOURCES: Record<SourceId, Source> = {
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2022/12/KENTMERE-PAN-100_04_07_22.pdf',
     method: 'ilford',
   },
+  'kentmere-200-2025': {
+    id: 'kentmere-200-2025',
+    title: 'KENTMERE PAN 200 technical information',
+    publisher: 'Ilford (HARMAN)',
+    date: 'Mar 2025',
+    url: 'https://www.ilfordphoto.com/',
+    method: 'ilford',
+  },
+  'ilford-ilfosol3-2024': {
+    id: 'ilford-ilfosol3-2024',
+    title: 'ILFOSOL 3 technical information',
+    publisher: 'Ilford (HARMAN)',
+    date: 'Sept 2024',
+    url: 'https://www.ilfordphoto.com/amfile/file/download/file/572/product/542/',
+    method: 'ilford',
+  },
   'kentmere-400-2022': {
     id: 'kentmere-400-2022',
     title: 'KENTMERE PAN 400 technical information',

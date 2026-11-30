@@ -20,7 +20,9 @@ export type SourceId =
   | 'ilford-hc-2025'
   | 'ilford-ddx-2019'
   | 'kentmere-100-2022'
-  | 'kentmere-400-2022';
+  | 'kentmere-400-2022'
+  | 'kentmere-200-2025'
+  | 'ilford-ilfosol3-2024';
 
 /** [film id, developer, dilution, EI, time at 20°C/68°F as "m:ss", source] */
 export type TimeRow = [string, DeveloperId, string, number, string, SourceId];

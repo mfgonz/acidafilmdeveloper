@@ -139,10 +139,20 @@ export const DEVELOPERS: Record<DeveloperId, Developer> = {
     brand: 'Ilford',
     name: 'Ilford ILFOSOL 3',
     form: 'Liquid concentrate',
-    prepare: ['No stock solution needed: dilute the concentrate directly.'],
+    prepare: [
+      'No stock solution: dilute the concentrate immediately before use.',
+      'Measure the concentrate in the smallest cylinder you have, then rinse the cylinder into the mix. Under 10 mL, use a graduated pipette.',
+      'Make up the volume with hot and cold water to land at 20°C / 68°F.',
+    ],
     dilutions: {
-      '1+9': oneShot('concentrate', 9, 'concentrate'),
-      '1+14': oneShot('concentrate', 14, 'concentrate'),
+      '1+9': {
+        ...oneShot('concentrate', 9, 'concentrate'),
+        use: "One-shot: use once and discard. Don't reuse it or keep the working solution more than 24 hours.",
+      },
+      '1+14': {
+        ...oneShot('concentrate', 14, 'concentrate'),
+        use: "One-shot: use once and discard. Don't reuse it or keep the working solution more than 24 hours.",
+      },
     },
   },
   'ilfotec-hc': {

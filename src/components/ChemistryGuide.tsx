@@ -12,9 +12,9 @@ function loadTank(): number {
   }
 }
 
-/** Rounds a measured amount the way you'd pour it: 0.5 mL steps under 20 mL, whole mL above. */
+/** Small amounts to 0.1 mL (measure with a pipette), larger ones to the whole mL. */
 function pour(ml: number): string {
-  return ml < 20 ? String(Math.round(ml * 2) / 2) : String(Math.round(ml));
+  return ml < 20 ? String(Math.round(ml * 10) / 10) : String(Math.round(ml));
 }
 
 function MixCalculator({ parts, partName }: { parts: [number, number]; partName: string }) {
