@@ -70,6 +70,7 @@ export const FILMS: Film[] = [
   { id: 'fomapan-100', maker: 'Foma', name: 'Fomapan 100 Classic', iso: 100, process: 'BW' },
   { id: 'fomapan-200', maker: 'Foma', name: 'Fomapan 200 Creative', iso: 200, process: 'BW' },
   { id: 'fomapan-400', maker: 'Foma', name: 'Fomapan 400 Action', iso: 400, process: 'BW' },
+  { id: 'retropan-320', maker: 'Foma', name: 'Retropan 320 Soft', iso: 320, process: 'BW' },
   { id: 'arista-100', maker: 'Arista', name: 'EDU Ultra 100', iso: 100, process: 'BW' },
   { id: 'arista-200', maker: 'Arista', name: 'EDU Ultra 200', iso: 200, process: 'BW' },
   { id: 'arista-400', maker: 'Arista', name: 'EDU Ultra 400', iso: 400, process: 'BW' },

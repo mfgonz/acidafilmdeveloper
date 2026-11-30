@@ -14,6 +14,8 @@ PRIORITY = {  # higher wins
     'kodak-f4017': 100, 'kodak-f4016': 100, 'kodak-f4043': 100,
     'kentmere-100-2022': 90, 'kentmere-400-2022': 90, 'kentmere-200-2025': 90,
     'ilford-ilfosol3-2024': 81,
+    'fuji-acros2-2020': 100, 'foma-guide-2021': 100, 'rollei-rpx400-2025': 100,
+    'rollei-rpx100-2021': 100, 'rollei-rpx25-2021': 100, 'adox-chs100ii-2024': 100,
     'ilford-hc-2025': 80, 'ilford-powder-2024': 79, 'ilford-ddx-2019': 70,
     'ilford-chart-2015': 10,
 }
@@ -22,7 +24,10 @@ rows = {}  # (film, dev, dil, ei) -> (minutes_str, source)
 conflicts = []
 
 def norm_time(t):
-    t = t.strip().replace('–', '').replace('-', '')
+    t = t.strip()
+    if re.fullmatch(r'\d{1,2}:\d\d-\d{1,2}:\d\d', t):
+        return t  # published range, kept as text
+    t = t.replace('–', '').replace('-', '')
     if not t:
         return None
     if ':' in t:
@@ -30,7 +35,9 @@ def norm_time(t):
         return int(m) * 60 + int(s)
     return round(float(t) * 60)
 
-def add(film, dev, dil, ei, t, src):
+AGIT = {}
+
+def add(film, dev, dil, ei, t, src, agitation=None):
     if film == 'ortho-80' and int(ei) != 80:
         return  # EI 40 is Ilford's tungsten-light rating; keep the daylight EI 80 only
     secs = norm_time(t) if isinstance(t, str) else t
@@ -44,6 +51,8 @@ def add(film, dev, dil, ei, t, src):
         if PRIORITY[src] <= PRIORITY[old_src]:
             return
     rows[key] = (secs, src)
+    if agitation:
+        AGIT[key] = agitation
 
 def words_by_row(path, pno):
     page = pymupdf.open(path)[pno]
@@ -286,13 +295,127 @@ KODAK = [
 for r in KODAK:
     add(*r)
 
+# ---- Fujifilm NEOPAN 100 ACROS II (135) datasheet, 2020: small tank, 20°C ----
+for r in [('acros-100', 'd76', 'stock', 100, '7:15'), ('acros-100', 'd76', 'stock', 200, '10:00'),
+          ('acros-100', 'd76', '1+1', 100, '10:30'), ('acros-100', 'id11', 'stock', 100, '6:45')]:
+    add(*r, 'fuji-acros2-2020')
+
+# ---- FOMA "B&W photo materials and developing information" (2021), 20°C. Ranges as published:
+# lower value = lower contrast, upper = higher contrast. Columns: Fomapan 100, 200, 400, Retropan 320.
+def rng(v):
+    v = v.replace(',', '.').replace(' ', '')
+    def mmss(x):
+        f = float(x); return f'{int(f)}:{round((f - int(f)) * 60):02d}'
+    if '–' in v:
+        a, b = v.split('–'); return f'{mmss(a)}-{mmss(b)}'
+    return mmss(v)
+FOMA_FILMS = ['fomapan-100', 'fomapan-200', 'fomapan-400', 'retropan-320']
+FOMA_ISO = {'fomapan-100': 100, 'fomapan-200': 200, 'fomapan-400': 400, 'retropan-320': 320}
+FOMA = [
+    ('fomadon-lqn', '1+10', ['7–8', '5–6', '9–10', None]),
+    ('fomadon-lqn', '1+14', ['9–10', '7–8', '12–13', None]),
+    ('fomadon-lqr', '1+10', ['5–6', '5–6', '7–8', '9–10']),
+    ('fomadon-lqr', '1+14', ['7–8', '7–8', '9–10', '12–13']),
+    ('rodinal', '1+25', ['4', '5', '6', '7–8']),
+    ('rodinal', '1+50', ['9', '10', '12', '14–16']),
+    ('rodinal', '1+100', ['20–22', '24–26', '32–34', None]),
+    ('fomadon-p', 'stock', ['7–8', '5–6', '10–11', None]),
+    ('fomadon-excel', 'stock', ['5–6', '6–7', '7', None]),
+    # other makers' developers (Foma's table "Other (foreign made) developers")
+    ('xtol', 'stock', ['5–6', '6–7', '7', None]),
+    ('tmax-dev', '1+4', ['5–6', '5–6', '7–8', None]),
+    ('hc110', 'B', [None, None, '6,5', None]),
+    ('id11', 'stock', ['6–7', '5–6', '7–8', None]),
+    ('d76', 'stock', ['6–7', '5–6', '7–8', None]),
+    ('id11', '1+1', ['8–10', '8–9', '12–13', None]),
+    ('id11', '1+3', ['15–16', '12–13', '22–23', None]),
+    ('microphen', 'stock', ['5–7', '5–6', '8–9', None]),
+    ('microphen', '1+1', ['8–9', None, '12–13', None]),
+    ('microphen', '1+3', ['13–14', '12–13', '24–25', None]),
+    ('perceptol', 'stock', ['8', '6', '9–10', None]),
+    ('perceptol', '1+1', ['10–11', '7,5', None, None]),
+    ('perceptol', '1+3', ['14–15', '12–13', None, None]),
+]
+for dev, dil, vals in FOMA:
+    for film, v in zip(FOMA_FILMS, vals):
+        if v:
+            add(film, dev, dil, FOMA_ISO[film], rng(v), 'foma-guide-2021')
+
+# ---- Rollei RPX 400 data sheet (2025), 20°C ----
+RPX400 = [
+    ('supergrain', '1+9', 400, '6:00'), ('supergrain', '1+12', 400, '7:00'), ('supergrain', '1+15', 400, '8:30'),
+    ('rodinal', '1+25', 400, '12:00'), ('rodinal', '1+50', 400, '21:00'),
+    ('id11', 'stock', 400, '8:00'), ('id11', 'stock', 800, '11:00'), ('id11', '1+1', 400, '14:00'),
+    ('id11', '1+1', 800, '18:00'), ('id11', '1+3', 400, '25:30'),
+    ('microphen', 'stock', 400, '7:00'), ('microphen', 'stock', 800, '10:00'),
+    ('microphen', '1+1', 400, '13:00'), ('microphen', '1+1', 800, '16:00'),
+    ('ddx', '1+4', 400, '10:00'), ('ddx', '1+4', 800, '12:00'),
+    ('ilfosol3', '1+9', 400, '6:30'), ('ilfosol3', '1+9', 800, '15:00'),
+    ('ilfosol3', '1+14', 400, '11:00'), ('ilfosol3', '1+14', 800, '25:00'),
+    ('perceptol', '1+1', 320, '20:00'),
+    ('d76', 'stock', 400, '8:00'), ('d76', 'stock', 800, '12:00'), ('d76', '1+1', 400, '14:00'),
+    ('d76', '1+1', 800, '18:00'), ('d76', '1+3', 400, '23:00'),
+    ('xtol', 'stock', 400, '9:00'), ('xtol', '1+1', 400, '12:00'),
+    ('hc110', 'B', 400, '6:00'), ('tmax-dev', '1+4', 400, '7:00'),
+]
+for dev, dil, ei, t in RPX400:
+    add('rpx-400', dev, dil, ei, t, 'rollei-rpx400-2025')
+
+# ---- Rollei RPX 100 data sheet (MACO, 2021), 20°C ----
+RPX100 = [
+    ('supergrain', '1+9', 100, '5:30'), ('supergrain', '1+12', 100, '6:30'), ('supergrain', '1+15', 100, '7:30'),
+    ('supergrain', '1+7', 200, '8:00'),
+    ('rodinal', '1+25', 100, '9:00'), ('rodinal', '1+50', 100, '16:00'),
+    ('id11', 'stock', 100, '9:00'), ('id11', 'stock', 200, '11:00'), ('id11', '1+1', 100, '12:00'),
+    ('id11', '1+1', 200, '15:30'), ('id11', '1+3', 100, '21:00'),
+    ('microphen', 'stock', 100, '9:00'), ('microphen', 'stock', 200, '9:00'), ('microphen', '1+1', 100, '11:00'),
+    ('microphen', '1+1', 200, '14:00'), ('microphen', '1+3', 100, '15:00'),
+    ('perceptol', 'stock', 50, '9:30'), ('perceptol', 'stock', 100, '13:00'),
+    ('perceptol', '1+1', 50, '13:30'), ('perceptol', '1+1', 100, '16:00'),
+    ('ilfosol3', '1+9', 100, '5:00'), ('ilfosol3', '1+14', 100, '7:30'),
+    ('ddx', '1+4', 50, '8:00'), ('ddx', '1+4', 100, '9:00'), ('ddx', '1+4', 200, '11:00'),
+    ('d76', 'stock', 50, '7:00'), ('d76', 'stock', 100, '9:00'), ('d76', 'stock', 200, '11:00'),
+    ('d76', '1+1', 50, '8:30'), ('d76', '1+1', 100, '12:00'), ('d76', '1+1', 200, '15:30'),
+    ('d76', '1+3', 50, '17:30'), ('d76', '1+3', 100, '21:00'),
+    ('xtol', 'stock', 50, '7:00'), ('xtol', 'stock', 100, '8:00'), ('xtol', 'stock', 200, '11:00'),
+    ('xtol', '1+1', 50, '8:30'), ('xtol', '1+1', 100, '11:00'), ('xtol', '1+1', 200, '15:30'),
+    ('xtol', '1+3', 50, '17:30'), ('xtol', '1+3', 100, '21:00'),
+    ('hc110', 'B', 100, '8:00'), ('tmax-dev', '1+4', 100, '7:00'), ('tmax-dev', '1+4', 200, '10:00'),
+]
+for dev, dil, ei, t in RPX100:
+    add('rpx-100', dev, dil, ei, t, 'rollei-rpx100-2021')
+
+# ---- Rollei RPX 25 data sheet (MACO, 2021), 20°C. ("ILFOSOL 1+19" row skipped: not an Ilfosol 3 dilution.) ----
+RPX25 = [
+    ('supergrain', '1+9', '4:30'), ('supergrain', '1+12', '5:30'), ('supergrain', '1+15', '6:30'),
+    ('rodinal', '1+25', '6:00'), ('rodinal', '1+50', '11:00'), ('id11', '1+1', '8:00'),
+    ('perceptol', '1+1', '10:00'), ('d76', '1+1', '8:00'), ('xtol', '1+1', '8:00'), ('hc110', 'B', '5:00'),
+]
+for dev, dil, t in RPX25:
+    add('rpx-25', dev, dil, 25, t, 'rollei-rpx25-2021')
+
+# ---- ADOX CHS 100 II Technische Beschreibung (11 Jul 2024), 20°C, EI 100.
+# Default agitation "Agfa Kipp"; the HC-110 rows specify Kodak agitation instead. ----
+CHS = [
+    ('rodinal', '1+25', '5:30-6:00', None), ('rodinal', '1+50', '12:30-13:30', None),
+    ('ddx', '1+4', '7:00', None), ('id11', '1+1', '7:30', None), ('d76', 'stock', '6:30', None),
+    ('d76', '1+1', '9:00', None), ('xtol', '1+1', '8:00', None),
+    ('hc110', 'B', '5:30', 'kodak'), ('hc110', 'D', '7:00', 'kodak'), ('hc110', 'E', '9:00', 'kodak'),
+]
+for dev, dil, t, ag in CHS:
+    add('chs-100', dev, dil, 100, t, 'adox-chs100ii-2024', ag)
+
 # ---- Emit ----
 order = ['trix-400', 'tmax-100', 'tmax-400', 'tmax-p3200', 'panf-50', 'fp4-125', 'hp5-400', 'delta-100',
-         'delta-400', 'delta-3200', 'sfx-200', 'ortho-80', 'kentmere-100', 'kentmere-200', 'kentmere-400']
-devorder = ['d76', 'xtol', 'hc110', 'tmax-dev', 'ddx', 'ilfosol3', 'ilfotec-hc', 'id11', 'microphen', 'perceptol', 'rodinal']
-dilorder = ['stock', '1+1', '1+2', '1+3', '1+4', '1+9', '1+14', '1+15', '1+25', '1+31', '1+47', '1+50', 'A', 'B']
+         'delta-400', 'delta-3200', 'sfx-200', 'ortho-80', 'kentmere-100', 'kentmere-200', 'kentmere-400',
+         'fomapan-100', 'fomapan-200', 'fomapan-400', 'retropan-320', 'acros-100', 'rpx-25', 'rpx-100', 'rpx-400',
+         'chs-100']
+devorder = ['d76', 'xtol', 'hc110', 'tmax-dev', 'ddx', 'ilfosol3', 'ilfotec-hc', 'id11', 'microphen', 'perceptol', 'rodinal',
+            'fomadon-lqn', 'fomadon-lqr', 'fomadon-p', 'fomadon-excel', 'supergrain']
+dilorder = ['stock', '1+1', '1+2', '1+3', '1+4', '1+7', '1+9', '1+10', '1+12', '1+14', '1+15', '1+25', '1+31', '1+47', '1+50',
+            '1+100', 'A', 'B', 'D', 'E']
 keys = sorted(rows, key=lambda k: (order.index(k[0]), devorder.index(k[1]), dilorder.index(k[2]), k[3]))
-fmt = lambda s: f'{s // 60}:{s % 60:02d}'
+fmt = lambda s: s if isinstance(s, str) else f'{s // 60}:{s % 60:02d}'
 lines = []
 prev = None
 for k in keys:
@@ -300,10 +423,11 @@ for k in keys:
     if prev != k[0]:
         lines.append(f'  // {k[0]}')
         prev = k[0]
-    lines.append(f"  ['{k[0]}', '{k[1]}', '{k[2]}', {k[3]}, '{fmt(secs)}', '{src}'],")
+    ag = f", '{AGIT[k]}'" if k in AGIT else ''
+    lines.append(f"  ['{k[0]}', '{k[1]}', '{k[2]}', {k[3]}, '{fmt(secs)}', '{src}'{ag}],")
 open(out_ts, 'w').write(
     '// GENERATED from the manufacturer datasheets by scripts/build_times.py — do not edit by hand.\n'
-    '// [film, developer, dilution, EI, developing time at 20°C/68°F (m:ss), source]\n'
+    '// [film, developer, dilution, EI, time at 20°C/68°F ("m:ss", or "m:ss-m:ss" for a published range), source, agitation override?]\n'
     "import type { TimeRow } from './types';\n\n"
     'export const BW_TIMES: TimeRow[] = [\n' + '\n'.join(lines) + '\n];\n')
 print(len(rows), 'rows')

@@ -96,6 +96,20 @@ export const DEVELOPERS: Record<DeveloperId, Developer> = {
         partName: 'concentrate',
         use: 'Mix just before use.',
       },
+      D: {
+        label: 'Dilution D',
+        mix: '1 part concentrate + 39 parts water (or 1 part stock + 9 parts water).',
+        parts: [1, 39],
+        partName: 'concentrate',
+        use: 'Mix just before use.',
+      },
+      E: {
+        label: 'Dilution E',
+        mix: '1 part concentrate + 47 parts water (or 1 part stock + 11 parts water).',
+        parts: [1, 47],
+        partName: 'concentrate',
+        use: 'Mix just before use.',
+      },
       A: {
         label: 'Dilution A',
         mix: '1 part concentrate + 15 parts water (or 1 part stock + 3 parts water).',
@@ -239,18 +253,96 @@ export const DEVELOPERS: Record<DeveloperId, Developer> = {
   rodinal: {
     id: 'rodinal',
     brand: 'Rodinal',
-    name: 'Rodinal',
-    form: 'Liquid concentrate',
-    prepare: ['No stock solution needed: dilute the concentrate directly.'],
+    name: 'Rodinal · R09 · Adonal',
+    form: 'Liquid concentrate (sold as Rodinal, Rollei R09, ADOX Adonal, FOMA Fomadon R09)',
+    prepare: ['No stock solution needed: dilute the concentrate directly, just before use.'],
     dilutions: {
       '1+25': { ...oneShot('concentrate', 25, 'concentrate'), use: 'Mix just before use.' },
-      '1+50': { ...oneShot('concentrate', 50, 'concentrate'), use: 'Mix just before use.' },
+      '1+50': {
+        ...oneShot('concentrate', 50, 'concentrate'),
+        use: 'Mix just before use. FOMA: 660 mL of 1+50 develops 1–2 rolls.',
+      },
+      '1+100': { ...oneShot('concentrate', 100, 'concentrate'), use: 'Mix just before use.' },
+    },
+  },
+  'fomadon-lqn': {
+    id: 'fomadon-lqn',
+    brand: 'Foma',
+    name: 'FOMA Fomadon LQN',
+    form: 'Liquid concentrate (fine-grain, normal-working)',
+    prepare: ['No stock solution needed: dilute the concentrate directly, just before use.'],
+    dilutions: {
+      '1+10': {
+        ...oneShot('concentrate', 10, 'concentrate'),
+        use: 'The working solution keeps only 2–3 hours. 660 mL of 1+10 develops up to 3 rolls; FOMA lengthens the time for each roll beyond that.',
+      },
+      '1+14': { ...oneShot('concentrate', 14, 'concentrate'), use: 'The working solution keeps only 2–3 hours.' },
+    },
+  },
+  'fomadon-lqr': {
+    id: 'fomadon-lqr',
+    brand: 'Foma',
+    name: 'FOMA Fomadon LQR',
+    form: 'Liquid concentrate (fine-grain, contrast-working)',
+    prepare: ['No stock solution needed: dilute the concentrate directly, just before use.'],
+    dilutions: {
+      '1+10': {
+        ...oneShot('concentrate', 10, 'concentrate'),
+        use: 'The working solution keeps only 2–3 hours. 660 mL of 1+10 develops up to 3 rolls; FOMA lengthens the time for each roll beyond that.',
+      },
+      '1+14': { ...oneShot('concentrate', 14, 'concentrate'), use: 'The working solution keeps only 2–3 hours.' },
+    },
+  },
+  'fomadon-p': {
+    id: 'fomadon-p',
+    brand: 'Foma',
+    name: 'FOMA Fomadon P',
+    form: 'Two-part powder → 1 L working solution (D-76 / ID-11 type)',
+    prepare: ['Mix the whole pack into 1 litre exactly as printed on the package.', 'Use it at 20°C / 68°F.'],
+    dilutions: {
+      stock: { label: 'Working solution', mix: 'Use undiluted.', use: 'FOMA: 1 litre develops 10 rolls.' },
+    },
+  },
+  'fomadon-excel': {
+    id: 'fomadon-excel',
+    brand: 'Foma',
+    name: 'FOMA Fomadon Excel',
+    form: 'Two-part powder → 1 L working solution',
+    prepare: ['Mix the whole pack into 1 litre exactly as printed on the package.', 'Use it at 20°C / 68°F.'],
+    dilutions: {
+      stock: { label: 'Working solution', mix: 'Use undiluted.', use: 'FOMA: 1 litre develops 12 rolls.' },
+    },
+  },
+  supergrain: {
+    id: 'supergrain',
+    brand: 'Rollei',
+    name: 'Rollei Supergrain',
+    form: 'Liquid concentrate',
+    prepare: ['No stock solution needed: dilute the concentrate directly, just before use.'],
+    dilutions: {
+      '1+7': { ...oneShot('concentrate', 7, 'concentrate'), use: 'Mix just before use.' },
+      '1+9': { ...oneShot('concentrate', 9, 'concentrate'), use: 'Mix just before use.' },
+      '1+12': { ...oneShot('concentrate', 12, 'concentrate'), use: 'Mix just before use.' },
+      '1+15': { ...oneShot('concentrate', 15, 'concentrate'), use: 'Mix just before use.' },
     },
   },
 };
 
+const KODAK_DEVS: DeveloperId[] = ['d76', 'xtol', 'hc110', 'tmax-dev'];
+const ILFORD_DEVS: DeveloperId[] = ['id11', 'ddx', 'ilfosol3', 'ilfotec-hc', 'microphen', 'perceptol'];
+const FOMA_DEVS: DeveloperId[] = ['fomadon-lqn', 'fomadon-lqr', 'fomadon-p', 'fomadon-excel'];
+
 /** Order developers appear in pickers: the film maker's own chemistry first. */
-export const DEVELOPER_ORDER: Record<'kodak' | 'ilford', DeveloperId[]> = {
-  kodak: ['d76', 'xtol', 'hc110', 'tmax-dev', 'ddx', 'ilfosol3', 'ilfotec-hc', 'id11', 'microphen', 'perceptol', 'rodinal'],
-  ilford: ['id11', 'ddx', 'ilfosol3', 'ilfotec-hc', 'microphen', 'perceptol', 'd76', 'xtol', 'hc110', 'tmax-dev', 'rodinal'],
-};
+export function developerOrder(filmMaker: string): DeveloperId[] {
+  const own: Record<string, DeveloperId[]> = {
+    Kodak: KODAK_DEVS,
+    Ilford: ILFORD_DEVS,
+    Kentmere: ILFORD_DEVS,
+    Foma: [...FOMA_DEVS, 'rodinal'],
+    Rollei: ['supergrain', 'rodinal'],
+    Adox: ['rodinal'],
+  };
+  const first = own[filmMaker] ?? [];
+  const all: DeveloperId[] = [...KODAK_DEVS, ...ILFORD_DEVS, 'rodinal', ...FOMA_DEVS, 'supergrain'];
+  return [...first, ...all.filter((d) => !first.includes(d))];
+}

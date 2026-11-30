@@ -9,6 +9,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: '2016',
     url: 'https://imaging.kodakalaris.com/sites/default/files/files/products/f4017_TriX.pdf',
     method: 'kodak',
+    agitation: 'kodak',
   },
   'kodak-f4016': {
     id: 'kodak-f4016',
@@ -17,6 +18,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: '2016',
     url: 'https://imaging.kodakalaris.com/sites/default/files/files/products/f4016_TMax_100.pdf',
     method: 'kodak',
+    agitation: 'kodak',
   },
   'kodak-f4043': {
     id: 'kodak-f4043',
@@ -25,6 +27,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: '2016',
     url: 'https://imaging.kodakalaris.com/sites/default/files/files/products/f4043_TMax_400.pdf',
     method: 'kodak',
+    agitation: 'kodak',
   },
   'ilford-chart-2015': {
     id: 'ilford-chart-2015',
@@ -33,6 +36,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Apr 2015',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Film-processing-chart-.pdf',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'ilford-powder-2024': {
     id: 'ilford-powder-2024',
@@ -41,6 +45,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Aug 2024',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2024/09/ILFORD-POWDER-CHEM-190824.pdf',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'ilford-hc-2025': {
     id: 'ilford-hc-2025',
@@ -49,6 +54,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Feb 2025',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2025/02/ILFOTEC-HC-200225.pdf',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'ilford-ddx-2019': {
     id: 'ilford-ddx-2019',
@@ -57,6 +63,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Aug 2019',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2019/08/ILFOTEC-DDX-AUG19.pdf',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'kentmere-100-2022': {
     id: 'kentmere-100-2022',
@@ -65,6 +72,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Jul 2022',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2022/12/KENTMERE-PAN-100_04_07_22.pdf',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'kentmere-200-2025': {
     id: 'kentmere-200-2025',
@@ -73,6 +81,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Mar 2025',
     url: 'https://www.ilfordphoto.com/',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'ilford-ilfosol3-2024': {
     id: 'ilford-ilfosol3-2024',
@@ -81,6 +90,7 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Sept 2024',
     url: 'https://www.ilfordphoto.com/amfile/file/download/file/572/product/542/',
     method: 'ilford',
+    agitation: 'ilford',
   },
   'kentmere-400-2022': {
     id: 'kentmere-400-2022',
@@ -89,9 +99,64 @@ export const SOURCES: Record<SourceId, Source> = {
     date: 'Jul 2022',
     url: 'https://www.ilfordphoto.com/wp/wp-content/uploads/2022/12/KENTMERE-PAN-400_04_07_22.pdf',
     method: 'ilford',
+    agitation: 'ilford',
+  },
+  'fuji-acros2-2020': {
+    id: 'fuji-acros2-2020',
+    title: 'FUJIFILM NEOPAN 100 ACROS II (135) data sheet',
+    publisher: 'Fujifilm',
+    date: '2020',
+    url: 'https://asset.fujifilm.com/www/us/files/2020-08/73080443d0289b1a7b116add14a9bdfc/films_neopan100acros2_135_01_0.pdf',
+    method: 'fuji',
+    agitation: 'fuji',
+  },
+  'foma-guide-2021': {
+    id: 'foma-guide-2021',
+    title: 'FOMA black-and-white photo materials and developing information',
+    publisher: 'FOMA BOHEMIA',
+    date: '2021',
+    url: 'https://www.foma.cz/en/catalogue_bw_photo_materials_and_developing_information',
+    method: 'foma',
+    agitation: 'foma',
+  },
+  'rollei-rpx400-2025': {
+    id: 'rollei-rpx400-2025',
+    title: 'Rollei RPX 400 data sheet',
+    publisher: 'Rollei (MACO PHOTO PRODUCTS)',
+    date: '2025',
+    url: 'https://www.rolleianalog.com/wp-content/uploads/2025/11/210721_RPX400_Data-Sheet_EN_2025.pdf',
+    method: 'rollei',
+    agitation: 'rollei400',
+  },
+  'rollei-rpx100-2021': {
+    id: 'rollei-rpx100-2021',
+    title: 'Rollei RPX 100 data sheet',
+    publisher: 'Rollei (MACO PHOTO PRODUCTS)',
+    date: '2021',
+    url: 'https://www.macodirect.de/media/pdf/50/e5/6f/RPX100_Datenblatt_e.pdf',
+    method: 'rollei',
+    agitation: 'rollei',
+  },
+  'rollei-rpx25-2021': {
+    id: 'rollei-rpx25-2021',
+    title: 'Rollei RPX 25 data sheet',
+    publisher: 'Rollei (MACO PHOTO PRODUCTS)',
+    date: '2021',
+    url: 'https://www.macodirect.de/media/pdf/61/f4/72/RPX25_Datenblatt_e.pdf',
+    method: 'rollei',
+    agitation: 'rollei',
+  },
+  'adox-chs100ii-2024': {
+    id: 'adox-chs100ii-2024',
+    title: 'ADOX CHS 100 II technical description',
+    publisher: 'ADOX Fotowerke',
+    date: 'Jul 2024',
+    url: 'https://www.fotoimpex.com/shop/images/products/media/44450_4_PDF-Datenblatt.pdf',
+    method: 'adox',
+    agitation: 'adox',
   },
 };
 
 /** Ilford's own wording when it publishes times for other makers' films or developers. */
 export const OTHER_MAKER_CAVEAT =
-  "Ilford publishes this time for another maker's film or developer as a starting guide; the other maker may change their product.";
+  "The film maker publishes this time for another maker's developer (or the developer maker for another maker's film) as a starting guide; either maker may change their product.";

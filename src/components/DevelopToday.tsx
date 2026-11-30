@@ -66,8 +66,8 @@ export function DevelopToday({ recipes, onPick }: Props) {
             {film.process === 'C41'
               ? `Every C-41 kit develops ${film.maker} ${film.name} with the same timing — pick the one on your shelf.`
               : groups.length
-                ? `Times straight from Kodak and Ilford datasheets, at 20°C / 68°F for box speed (EI ${film.iso}). Pick your developer and dilution.`
-                : `Kodak and Ilford don't publish times for ${film.maker} ${film.name}. Pick the method that matches your developer and enter the time from the film's datasheet.`}
+                ? `Times straight from the makers' datasheets, at 20°C / 68°F for box speed (EI ${film.iso}). Pick your developer and dilution.`
+                : `No maker datasheet with times for ${film.maker} ${film.name} is in the app yet. Pick the method that matches your developer and enter the time from the film's datasheet.`}
           </p>
 
           {groups.length > 0 && (
@@ -94,7 +94,9 @@ export function DevelopToday({ recipes, onPick }: Props) {
                           }}
                         >
                           <span className="dil-chip__label">{d.label}</span>
-                          <span className="dil-chip__time">{t ? formatTime(t.seconds) : ''}</span>
+                          <span className="dil-chip__time">
+                            {t?.range ? `${formatTime(t.range[0])}–${formatTime(t.range[1])}` : t ? formatTime(t.seconds) : ''}
+                          </span>
                           {d.defaultEi !== film.iso && <span className="dil-chip__ei ac-label">EI {d.defaultEi}</span>}
                         </button>
                       );

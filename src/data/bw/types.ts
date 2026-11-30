@@ -9,7 +9,12 @@ export type DeveloperId =
   | 'id11'
   | 'microphen'
   | 'perceptol'
-  | 'rodinal';
+  | 'rodinal'
+  | 'fomadon-lqn'
+  | 'fomadon-lqr'
+  | 'fomadon-p'
+  | 'fomadon-excel'
+  | 'supergrain';
 
 export type SourceId =
   | 'kodak-f4017'
@@ -22,13 +27,27 @@ export type SourceId =
   | 'kentmere-100-2022'
   | 'kentmere-400-2022'
   | 'kentmere-200-2025'
-  | 'ilford-ilfosol3-2024';
+  | 'ilford-ilfosol3-2024'
+  | 'fuji-acros2-2020'
+  | 'foma-guide-2021'
+  | 'rollei-rpx400-2025'
+  | 'rollei-rpx100-2021'
+  | 'rollei-rpx25-2021'
+  | 'adox-chs100ii-2024';
 
-/** [film id, developer, dilution, EI, time at 20°C/68°F as "m:ss", source] */
-export type TimeRow = [string, DeveloperId, string, number, string, SourceId];
+/**
+ * [film id, developer, dilution, EI, time at 20°C/68°F, source, agitation override]
+ * Time is "m:ss", or "m:ss-m:ss" when the maker publishes a range (lower = softer, upper = more contrast).
+ */
+export type TimeRow =
+  | [string, DeveloperId, string, number, string, SourceId]
+  | [string, DeveloperId, string, number, string, SourceId, AgitationId];
 
-/** Whose processing method (agitation, stop, fix, wash) a published time assumes. */
-export type Method = 'kodak' | 'ilford';
+/** Whose processing method (stop, fix, wash, final rinse) a published time assumes. */
+export type Method = 'kodak' | 'ilford' | 'fuji' | 'foma' | 'rollei' | 'adox';
+
+/** Agitation as each sheet words it. */
+export type AgitationId = 'kodak' | 'ilford' | 'fuji' | 'foma' | 'rollei' | 'rollei400' | 'adox';
 
 export interface Source {
   id: SourceId;
@@ -37,6 +56,8 @@ export interface Source {
   date: string;
   url: string;
   method: Method;
+  /** Agitation the sheet's times assume (a row can override it). */
+  agitation: AgitationId;
   /** Shown when the maker publishes times for another brand's film or developer as "a guide only". */
   caveat?: string;
 }

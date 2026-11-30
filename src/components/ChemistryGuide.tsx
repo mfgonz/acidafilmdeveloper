@@ -82,7 +82,7 @@ export function ChemistryGuide({ guide }: { guide: BwGuide }) {
         </li>
 
         <li className="howto__item">
-          <h3 className="howto__h">Agitation · {guide.method === 'kodak' ? 'Kodak method' : 'Ilford method'}</h3>
+          <h3 className="howto__h">Agitation · {guide.methodLabel}</h3>
           <p>{guide.agitation}</p>
           <p className="howto__small">All solutions at 20°C / 68°F. The timer below follows this method step by step.</p>
         </li>

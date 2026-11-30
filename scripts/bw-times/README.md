@@ -4,7 +4,8 @@
 
 1. Download the PDFs listed in `src/data/bw/sources.ts` into one folder (`sheets/`), with these names:
    `Film-processing-chart-.pdf`, `ilford-powder-2024.pdf`, `ilfotec-hc-2025.pdf`, `ddx-2019.pdf`,
-   `kentmere100-2022.pdf`, `kentmere200.pdf`, `kentmere400-2022.pdf`, `ilfosol3-2024.pdf`
+   `kentmere100-2022.pdf`, `kentmere200.pdf`, plus `acros2-135.pdf`, `foma-guide.pdf`, `rpx400-2025.pdf`, `rpx100-maco.pdf`, `rpx25-maco.pdf`, `adox-chs2.pdf` (Fujifilm, Foma, Rollei and ADOX tables are transcribed in `build_times.py`),
+  `kentmere200.pdf`, `kentmere400-2022.pdf`, `ilfosol3-2024.pdf`
    (the Kentmere 200 and Ilfosol 3 sheets only download from a browser).
 2. `python3 -m pip install pymupdf`
 3. `python3 scripts/bw-times/ilford_grid.py sheets/Film-processing-chart-.pdf ilford.json`

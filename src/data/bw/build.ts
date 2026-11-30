@@ -1,15 +1,19 @@
 import type { Recipe } from '../types';
 import type { Film } from '../films';
 import { BW_TIMES } from './times';
-import { DEVELOPERS, DEVELOPER_ORDER } from './developers';
+import { DEVELOPERS, developerOrder } from './developers';
 import { SOURCES, OTHER_MAKER_CAVEAT } from './sources';
-import { AGITATION_TEXT, processSteps, type KodakFix } from './methods';
-import type { DeveloperId, Method, TimeRow } from './types';
+import { AGITATIONS, METHOD_LABEL, processSteps, type KodakFix } from './methods';
+import type { AgitationId, DeveloperId, Method, SourceId } from './types';
 
 export interface EiTime {
   ei: number;
+  /** Time used by default: the published time, or the middle of a published range. */
   seconds: number;
-  sourceId: TimeRow[5];
+  /** Published range (lower = softer, upper = more contrast), when the maker gives one. */
+  range?: [number, number];
+  sourceId: SourceId;
+  agitation?: AgitationId;
 }
 
 export interface DilutionOption {
@@ -33,6 +37,13 @@ const toSeconds = (t: string) => {
   return m * 60 + s;
 };
 
+/** "7:00" → 420; "7:00-8:00" → middle of the range, plus the range itself. */
+function parseTime(t: string): { seconds: number; range?: [number, number] } {
+  if (!t.includes('-')) return { seconds: toSeconds(t) };
+  const [a, b] = t.split('-').map(toSeconds);
+  return { seconds: Math.round((a + b) / 2 / 15) * 15, range: [a, b] };
+}
+
 const KODAK_FILMS = new Set(['trix-400', 'tmax-100', 'tmax-400', 'tmax-p3200']);
 /** KODAK Rapid Fixer range printed on each Kodak film sheet. */
 const KODAK_FIX: Record<string, KodakFix> = {
@@ -40,7 +51,7 @@ const KODAK_FIX: Record<string, KodakFix> = {
   'tmax-100': { minMinutes: 3, maxMinutes: 5 },
   'tmax-400': { minMinutes: 3, maxMinutes: 5 },
 };
-const DILUTION_ORDER = ['stock', 'B', 'A', '1+1', '1+2', '1+3', '1+4', '1+9', '1+14', '1+15', '1+25', '1+31', '1+47', '1+50'];
+const DILUTION_ORDER = ['stock', 'B', 'D', 'E', 'A', '1+1', '1+2', '1+3', '1+4', '1+7', '1+9', '1+10', '1+12', '1+14', '1+15', '1+25', '1+31', '1+47', '1+50', '1+100'];
 
 function closestEi(eis: number[], target: number): number {
   return eis.reduce((best, ei) => (Math.abs(Math.log(ei / target)) < Math.abs(Math.log(best / target)) ? ei : best), eis[0]);
@@ -49,7 +60,7 @@ function closestEi(eis: number[], target: number): number {
 /** All verified developers for a film, grouped, the film maker's chemistry first. */
 export function developerGroupsFor(film: Film): DeveloperGroup[] {
   const rows = BW_TIMES.filter((r) => r[0] === film.id);
-  const order = DEVELOPER_ORDER[KODAK_FILMS.has(film.id) ? 'kodak' : 'ilford'];
+  const order = developerOrder(film.maker);
   const groups: DeveloperGroup[] = [];
   for (const devId of order) {
     const devRows = rows.filter((r) => r[1] === devId);
@@ -63,7 +74,7 @@ export function developerGroupsFor(film: Film): DeveloperGroup[] {
       dilutions: dils.map((dil) => {
         const times = devRows
           .filter((r) => r[2] === dil)
-          .map((r) => ({ ei: r[3], seconds: toSeconds(r[4]), sourceId: r[5] }))
+          .map((r) => ({ ei: r[3], ...parseTime(r[4]), sourceId: r[5], agitation: r[6] }))
           .sort((a, b) => a.ei - b.ei);
         return {
           dilution: dil,
@@ -77,6 +88,8 @@ export function developerGroupsFor(film: Film): DeveloperGroup[] {
   return groups;
 }
 
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
 export interface BwGuide {
   filmId: string;
   filmName: string;
@@ -87,6 +100,8 @@ export interface BwGuide {
   ei: number;
   boxSpeed: number;
   eiOptions: { ei: number; seconds: number }[];
+  /** Published range for this EI (lower = softer, upper = more contrast). */
+  range?: [number, number];
   form: string;
   prepare: string[];
   storage?: string;
@@ -95,6 +110,7 @@ export interface BwGuide {
   partName?: string;
   use: string;
   method: Method;
+  methodLabel: string;
   agitation: string;
   warnings: string[];
   source: { title: string; publisher: string; date: string; url: string };
@@ -111,9 +127,15 @@ export function buildBwRecipe(film: Film, developerId: DeveloperId, dilution: st
   const dil = dev.dilutions[dilution];
   const source = SOURCES[time.sourceId];
   const method = source.method;
+  const agitationId = time.agitation ?? source.agitation;
 
   const warnings: string[] = [];
-  if (time.seconds < 300) {
+  if (time.range) {
+    warnings.push(
+      `${source.publisher} gives a range of ${fmt(time.range[0])}–${fmt(time.range[1])}: the shorter time gives softer contrast, the longer more contrast. The timer starts at the middle; change it with the Contrast buttons.`,
+    );
+  }
+  if ((time.range ? time.range[0] : time.seconds) < 300) {
     warnings.push('Under 5 minutes: Kodak and Ilford both warn that very short times can develop unevenly. Keep the temperature exact.');
   }
   if (ei > film.iso) {
@@ -147,7 +169,9 @@ export function buildBwRecipe(film: Film, developerId: DeveloperId, dilution: st
     partName: dil.partName,
     use: dil.use,
     method,
-    agitation: AGITATION_TEXT[method],
+    methodLabel: METHOD_LABEL[method],
+    agitation: AGITATIONS[agitationId].text,
+    range: time.range,
     warnings,
     source: { title: source.title, publisher: source.publisher, date: source.date, url: source.url },
   };
@@ -164,6 +188,7 @@ export function buildBwRecipe(film: Film, developerId: DeveloperId, dilution: st
     steps: processSteps(method, time.seconds, {
       idPrefix: id,
       kodakFix: method === 'kodak' ? KODAK_FIX[film.id] : undefined,
+      agitation: agitationId,
     }),
     bw: guide,
   };

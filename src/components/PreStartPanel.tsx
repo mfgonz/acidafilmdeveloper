@@ -27,6 +27,11 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
     setSteps(next.steps.map((s) => ({ ...s })));
   }
 
+  const devStep = steps.find((s) => s.label === 'Developer');
+  function setDevSeconds(seconds: number) {
+    setSteps((prev) => prev.map((s) => (s.label === 'Developer' ? { ...s, seconds } : s)));
+  }
+
   function updateSeconds(id: string, seconds: number) {
     setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, seconds: Math.max(1, seconds) } : s)));
   }
@@ -66,6 +71,27 @@ export function PreStartPanel({ recipe: initial, onBack, onStart }: Props) {
                 >
                   EI {o.ei}
                   {o.ei === bw.boxSpeed && <span className="ei-chip__box">box</span>}
+                </button>
+              ))}
+            </div>
+          )}
+          {bw?.range && devStep && (
+            <div className="ei-pick" role="group" aria-label="Contrast within the published time range">
+              <span className="ei-pick__label ac-label">Contrast</span>
+              {[
+                { label: 'Softer', seconds: bw.range[0] },
+                { label: 'Middle', seconds: Math.round((bw.range[0] + bw.range[1]) / 2 / 15) * 15 },
+                { label: 'More', seconds: bw.range[1] },
+              ].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  className={`ei-chip${devStep.seconds === o.seconds ? ' is-on' : ''}`}
+                  aria-pressed={devStep.seconds === o.seconds}
+                  onClick={() => setDevSeconds(o.seconds)}
+                >
+                  {formatTime(o.seconds)}
+                  <span className="ei-chip__box">{o.label}</span>
                 </button>
               ))}
             </div>
